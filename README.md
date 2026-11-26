@@ -104,7 +104,7 @@ summary.json / comparison.png       aggregazione tra seed e grafico
 
 `--resume` riprende dall'ultima epoca completata, ripristinando optimizer, RNG PyTorch e ordine del DataLoader. Un'interruzione a metà epoca richiede di ripetere solo quell'epoca. Non sovrascrive esperimenti di configurazione differente. Per cambiare budget, creare un nuovo esperimento; `train.fit` supporta l'estensione del numero di epoche quando usato direttamente. I tensori sono caricati con `weights_only=True`.
 
-`runs/` e `data/` sono ignorati da Git: checkpoint e campioni completi rimangono sulla macchina di esecuzione. Gli artefatti compatti del benchmark completato possono essere esportati con `python export_results.py --source runs/cpu --destination results/cpu`, senza includere le decine di migliaia di immagini o gli optimizer.
+`runs/` e `data/` sono ignorati da Git: checkpoint e campioni completi rimangono sulla macchina di esecuzione. Gli artefatti compatti del benchmark completato possono essere esportati con `python export_results.py --source runs/cpu --destination results/cpu --include-weights`, senza includere le decine di migliaia di immagini o gli optimizer. `--include-weights` include i checkpoint leggeri `model.pth` per generare immagini con `sample.py`, più i valutatori `classifier.pth`; questi file sono tracciati con Git LFS. Omettere il flag per esportare soltanto report e statistiche.
 
 Per controllare lo stato senza caricare i modelli:
 
