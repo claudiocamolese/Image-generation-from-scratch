@@ -105,7 +105,7 @@ def evaluate(model, method, classifier, real_images, reference_features, directo
     labels = torch.tensor([c for c in range(classes) for _ in range(n // classes + int(c < n % classes))])
     # Exclude warmup from timing, and restore RNG for reproducible samples.
     with torch.random.fork_rng(devices=[torch.device(device).index or 0] if device.startswith('cuda') else []):
-        model.sample(labels[:min(8, n)].to(device), steps)
+        model.sample(labels[:min(batch_size, n)].to(device), steps)
     synchronize(device)
     start = time.perf_counter()
     samples = []
@@ -125,6 +125,7 @@ def evaluate(model, method, classifier, real_images, reference_features, directo
                    'per_class_accuracy': {str(c): float((pred[labels.numpy() == c] == c).mean()) for c in range(classes)},
                    'predicted_classes_covered': int(len(np.unique(pred))),
                    'sampling_seconds': seconds, 'images_per_second': n / seconds,
+                   'sampling_batch_size': batch_size, 'warmup_images': min(batch_size, n),
                    'sampling_steps': steps if method in ('flow', 'diffusion') else 1,
                    'network_evaluations_per_image': steps * 2 if method == 'flow' else steps if method == 'diffusion' else 1,
                    'parameters': sum(p.numel() for p in model.parameters()), 'feature_scale': float(scale)})

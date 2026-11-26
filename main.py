@@ -1,5 +1,6 @@
 """One entry point for the four-method reproducible experiment."""
 import argparse
+import hashlib
 import json
 import platform
 import subprocess
@@ -144,6 +145,10 @@ def run(args, cfg):
                 steps = cfg['flow_steps'] if method == 'flow' else cfg['diffusion_steps'] if method == 'diffusion' else 1
                 result = evaluate(model, method, classifier, images, real_features, directory, classes,
                                   cfg['batch_size'], device, sample_seed=10000 + seed, steps=steps, repeats=cfg['metric_repeats'])
+                result['checkpoint_sha256'] = hashlib.sha256((directory / 'last.pt').read_bytes()).hexdigest()
+                result['evaluator_sha256'] = metadata['sha256']
+                result['evaluation_device'] = device
+                result['evaluation_threads'] = args.threads
                 result['training_seed'] = seed
                 result['training_seconds'] = checkpoint['training_seconds']
                 result['epochs'] = checkpoint['epoch']
