@@ -50,7 +50,9 @@ def write_report(root):
         vals = [row['method'], str(row['training_seeds']), value(row, 'feature_fd'), value(row, 'feature_polynomial_mmd'),
                 value(row, 'conditional_accuracy', True), value(row, 'feature_precision'), value(row, 'feature_recall'), value(row, 'images_per_second')]
         lines.append('| ' + ' | '.join(vals) + ' |')
-    lines += ['', '## Interpretazione e limiti', '',
+    lines += ['', '![Confronto qualità e costo](comparison.png)', '',
+              '![Precision e recall nello spazio di feature](quality_diversity.png)', '',
+              '## Interpretazione e limiti', '',
               'Le distanze sono calcolate nelle 64 feature di un classificatore addestrato da zero sul solo train, scelto sulla validation e poi congelato. '
               'Non sono FID/KID Inception e non vanno confrontate con valori pubblicati in quello spazio. '
               'La scala comune delle feature è la RMS del riferimento reale di test.', '',
@@ -85,7 +87,23 @@ def plot_results(root, summary):
         ax.bar([r['method'] for r in summary], [r[key]['mean'] for r in summary],
                yerr=[r[key]['std_across_training_seeds'] or 0 for r in summary], capsize=4)
         ax.set_title(title)
+        if key == 'images_per_second':
+            ax.set_yscale('log')
         ax.grid(axis='y', alpha=.2)
     fig.tight_layout()
     fig.savefig(root / 'comparison.png', dpi=160)
+    plt.close(fig)
+    fig, ax = plt.subplots(figsize=(5.5, 4.5))
+    for row in summary:
+        precision, recall = row['feature_precision'], row['feature_recall']
+        ax.errorbar(precision['mean'], recall['mean'],
+                    xerr=precision['std_across_training_seeds'] or 0,
+                    yerr=recall['std_across_training_seeds'] or 0,
+                    fmt='o', capsize=4, label=row['method'])
+    ax.set(xlim=(0, 1), ylim=(0, 1), xlabel='Feature precision', ylabel='Feature recall',
+           title='Quality and coverage (mean ± training std)')
+    ax.legend()
+    ax.grid(alpha=.2)
+    fig.tight_layout()
+    fig.savefig(root / 'quality_diversity.png', dpi=160)
     plt.close(fig)
