@@ -49,7 +49,7 @@ def manifold_precision_recall(real, fake, k=3):
 def summarize_interval(values):
     values = np.asarray(values, dtype=float)
     return {'mean': float(values.mean()), 'std': float(values.std(ddof=1)) if len(values) > 1 else 0.,
-            'ci95': np.quantile(values, [.025, .975]).tolist()}
+            'quantiles95': np.quantile(values, [.025, .975]).tolist()}
 
 
 def distribution_metrics(real, fake, seed=123, repeats=50, subset=500):
@@ -61,5 +61,5 @@ def distribution_metrics(real, fake, seed=123, repeats=50, subset=500):
     fd_bootstrap = [frechet_distance(real[rng.integers(len(real), size=len(real))],
                                     fake[rng.integers(len(fake), size=len(fake))]) for _ in range(repeats)]
     p, r = manifold_precision_recall(real, fake)
-    return {'feature_fd': frechet_distance(real, fake), 'feature_fd_bootstrap_ci95': summarize_interval(fd_bootstrap)['ci95'],
-            'feature_polynomial_mmd': summarize_interval(estimates), 'feature_precision': p, 'feature_recall': r}
+    return {'feature_fd': frechet_distance(real, fake), 'feature_fd_bootstrap_ci95': summarize_interval(fd_bootstrap)['quantiles95'],
+            'feature_polynomial_mmd': {**{k: v for k, v in summarize_interval(estimates).items() if k != 'quantiles95'}, 'subset_quantiles95': summarize_interval(estimates)['quantiles95']}, 'feature_precision': p, 'feature_recall': r}

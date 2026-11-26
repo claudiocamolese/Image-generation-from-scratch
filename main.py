@@ -97,7 +97,8 @@ def run(args, cfg):
                   'git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
                   'git_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()),
                   'command': sys.argv, 'checkpoint_selection': 'last epoch for every method; equal data exposure'}
-    (root / 'environment.json').write_text(json.dumps(provenance, indent=2) + '\n')
+    environment_path = root / ('evaluation_environment.json' if args.command == 'evaluate' else 'environment.json')
+    environment_path.write_text(json.dumps(provenance, indent=2) + '\n')
     methods = list(MODELS) if args.model == 'all' else [args.model]
     if args.command in ('benchmark', 'train'):
         for seed in cfg['seeds']:

@@ -14,9 +14,10 @@ def write_report(root):
                'feature_precision', 'feature_recall', 'images_per_second', 'training_seconds', 'parameters',
                'network_evaluations_per_image']
     with (root / 'comparison.csv').open('w', newline='') as f:
-        writer = csv.DictWriter(f, columns, extrasaction='ignore')
+        writer = csv.DictWriter(f, columns + ['polynomial_mmd_mean', 'polynomial_mmd_std_subsets'], extrasaction='ignore')
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({**row, 'polynomial_mmd_mean': row['feature_polynomial_mmd']['mean'],
+                         'polynomial_mmd_std_subsets': row['feature_polynomial_mmd']['std']} for row in rows)
     summary = []
     for method in dict.fromkeys(row['method'] for row in rows):
         group = [row for row in rows if row['method'] == method]

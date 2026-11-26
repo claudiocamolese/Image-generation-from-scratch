@@ -31,7 +31,7 @@ Configurazione estesa: intero split di training, 30 epoche, 3 seed, 2.000 immagi
 python benchmark.py --config config.yaml --output runs/reference --resume
 ```
 
-L'esperimento sui tre dataset viene eseguito in sequenza per contenere memoria e carico della macchina. `--device auto` usa CUDA quando presente, altrimenti CPU; `--threads 2` limita il parallelismo CPU. La configurazione estesa richiede sensibilmente più tempo e non implica automaticamente convergenza. Non usare lo stesso `--output` per configurazioni diverse.
+Il comando esegue i dataset in sequenza per contenere memoria e carico della macchina. È possibile eseguire dataset diversi in processi indipendenti; un lock impedisce scritture contemporanee sullo stesso esperimento/dataset. Per confrontare i tempi, rivalutare infine i tre dataset in sequenza, senza altri training attivi. `--device auto` usa CUDA quando presente, altrimenti CPU; `--threads 2` limita il parallelismo CPU. La configurazione estesa richiede sensibilmente più tempo e non implica automaticamente convergenza. Non usare lo stesso `--output` per configurazioni diverse.
 
 Un singolo dataset o metodo:
 
@@ -98,6 +98,12 @@ summary.json / comparison.png       aggregazione tra seed e grafico
 `--resume` riprende dall'ultima epoca completata, ripristinando optimizer, RNG PyTorch e ordine del DataLoader. Un'interruzione a metà epoca richiede di ripetere solo quell'epoca. Non sovrascrive esperimenti di configurazione differente. Per cambiare budget, creare un nuovo esperimento; `train.fit` supporta l'estensione del numero di epoche quando usato direttamente. I tensori sono caricati con `weights_only=True`.
 
 `runs/` e `data/` sono ignorati da Git: checkpoint e campioni completi rimangono sulla macchina di esecuzione. Gli artefatti compatti del benchmark completato possono essere esportati con `python export_results.py --source runs/cpu --destination results/cpu`, senza includere le decine di migliaia di immagini o gli optimizer.
+
+Per controllare lo stato senza caricare i modelli:
+
+```bash
+python progress.py --source runs/cpu
+```
 
 ## Codice e risultati storici
 
