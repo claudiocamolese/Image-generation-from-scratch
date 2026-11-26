@@ -13,6 +13,7 @@ def export(source, destination, include_weights=False):
         raise FileNotFoundError(source)
     # A result may only be advertised as complete if every configured training exists.
     combined = []
+    overview = []
     manifest = {}
     inference_manifest = {}
     for dataset in ['mnist', 'fashion', 'cifar10']:
@@ -52,6 +53,9 @@ def export(source, destination, include_weights=False):
                     'training_checkpoint_sha256': source_hash}
         for row in csv.DictReader((root / 'comparison.csv').open()):
             combined.append({'dataset': dataset, **row})
+        summary = {row['method']: row for row in json.loads((root / 'summary.json').read_text())}
+        evaluator = json.loads((root / 'evaluator/classifier.json').read_text())
+        overview.append((dataset, evaluator['test_accuracy'], summary))
     if not combined:
         raise ValueError('No completed results to export')
     with (destination / 'comparison_all.csv').open('w', newline='') as f:
@@ -67,6 +71,23 @@ def export(source, destination, include_weights=False):
              '| Dataset | Report | Grafico |', '|---|---|---|']
     for dataset in dict.fromkeys(row['dataset'] for row in combined):
         lines.append(f'| {dataset} | [Report]({dataset}/REPORT.md) | [Grafico]({dataset}/comparison.png) |')
+    lines += ['', '## Accuratezza rispetto alla classe richiesta', '',
+              'Percentuali: media ± deviazione standard tra training indipendenti. '
+              'La colonna del valutatore riporta la sua accuratezza sulle immagini reali di test; '
+              'la valutazione delle immagini generate dipende da questo classificatore.', '',
+              '| Dataset | Valutatore | GAN | VAE | Diffusione | Flow matching |',
+              '|---|---:|---:|---:|---:|---:|']
+    for dataset, evaluator_accuracy, summary in overview:
+        cells = [dataset, f'{100 * evaluator_accuracy:.2f}']
+        for method in ['gan', 'vae', 'diffusion', 'flow']:
+            metric = summary[method]['conditional_accuracy']
+            cell = f'{100 * metric["mean"]:.2f}'
+            if metric['std_across_training_seeds'] is not None:
+                cell += f' ± {100 * metric["std_across_training_seeds"]:.2f}'
+            cells.append(cell)
+        lines.append('| ' + ' | '.join(cells) + ' |')
+    lines += ['', '[Tutti i risultati per training in CSV](comparison_all.csv). '
+              'Qualità delle distribuzioni, diversità, tempi e limiti sono nei report dei singoli dataset.', '']
     lines += ['', 'Checkpoint completi e immagini generate: nella directory locale di origine. '
               'Gli hash SHA-256 in checkpoint_hashes.json identificano i pesi usati.', '']
     if include_weights:
