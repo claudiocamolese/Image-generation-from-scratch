@@ -55,3 +55,17 @@ def test_vae_kl_is_zero_for_standard_normal():
     torch.nn.init.zeros_(model.posterior.bias)
     _, details = model.objective(torch.zeros(2, 1, 28, 28), torch.tensor([0, 1]))
     assert details['kl_nats'] == 0
+
+
+def test_ddim_perfect_noise_predictor_recovers_zero_clean_image():
+    from models.generative import Diffusion
+    from torch import nn
+    model = Diffusion(width=8, timesteps=10)
+    class Oracle(nn.Module):
+        def forward(self, x, t, y):
+            indices = (t * 9).round().long()
+            return x / (1 - model.alpha_bar[indices]).sqrt()[:, None, None, None]
+    model.net = Oracle()
+    with torch.inference_mode():
+        samples = model.sample(torch.tensor([0, 1]), steps=4)
+    assert samples.abs().max() < 1e-5

@@ -44,6 +44,13 @@ python main.py report --dataset mnist --config configs/cpu.yaml --output runs/mn
 
 Sono accettati anche i vecchi flag `--train --test --dm --mnist` (e `--gan`, `--vae`, `--fm`). Il nuovo entry point non carica automaticamente i vecchi checkpoint: appartengono ad architetture e protocolli differenti.
 
+Generare nuove immagini senza scaricare i dataset (omettere `--class-id` per tutte le classi):
+
+```bash
+python sample.py --checkpoint runs/cpu/mnist/seed_42/vae/last.pt \
+  --class-id 3 --count 16 --seed 0 --output samples/vae_digit3.png
+```
+
 ## Protocollo sperimentale
 
 - Split deterministico 80/20 del training set ufficiale, con `split_seed=42`; test ufficiale separato. I limiti CPU selezionano un sottoinsieme dello split già mescolato. Ogni metodo vede gli stessi esempi e lo stesso numero di epoche/batch; seed del training indipendenti.
