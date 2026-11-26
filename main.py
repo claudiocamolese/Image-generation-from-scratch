@@ -100,6 +100,9 @@ def run(args, cfg):
                   'command': sys.argv, 'checkpoint_selection': 'last epoch for every method; equal data exposure'}
     environment_path = root / ('evaluation_environment.json' if args.command == 'evaluate' else 'environment.json')
     environment_path.write_text(json.dumps(provenance, indent=2) + '\n')
+    (root / 'dataset.json').write_text(json.dumps({'name': cfg['dataset'], 'class_names': test.classes,
+        'shape': [channels, size, size], 'train_images': len(train), 'validation_images': len(val),
+        'test_images': len(test), 'split_seed': cfg['split_seed']}, indent=2) + '\n')
     methods = list(MODELS) if args.model == 'all' else [args.model]
     if args.command in ('benchmark', 'train'):
         for seed in cfg['seeds']:

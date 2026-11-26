@@ -65,6 +65,9 @@ def write_report(root):
               'Questo budget misura le prestazioni delle implementazioni e degli iperparametri scelti; non stabilisce una superiorità generale delle famiglie. '
               'Un solo seed o poche epoche costituiscono un pilot, non una conclusione statistica. '
               'GAN include generatore e discriminatore nel conteggio dei parametri, VAE include encoder e decoder.', '', '## Campioni', '']
+    if (root / 'dataset.json').exists():
+        names = json.loads((root / 'dataset.json').read_text())['class_names']
+        lines += ['Righe delle griglie dall’alto: ' + ', '.join(f'{i}: {name}' for i, name in enumerate(names)) + '.', '']
     for row in rows:
         lines += [f'### {row["method"]}, seed {row["training_seed"]}', '', f'![campioni](seed_{row["training_seed"]}/{row["method"]}/samples.png)', '']
     (root / 'REPORT.md').write_text('\n'.join(lines) + '\n')
