@@ -1,0 +1,17 @@
+# Full-data experiment on tiche's two RTX 2080 Ti GPUs.
+dataset: mnist
+split_seed: 42
+seeds: [42, 43, 44]
+epochs: 30
+evaluator_epochs: 20
+batch_size: 128
+lr: 0.0002
+width: 32
+latent: 64
+timesteps: 1000
+train_limit: 0
+val_limit: 0
+eval_samples: 2000
+metric_repeats: 50
+diffusion_steps: 100
+flow_steps: 50

@@ -28,6 +28,7 @@ def parse_args():
     parser.add_argument('--device', default='auto')
     parser.add_argument('--threads', type=int, default=2)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--cache-data', action='store_true', help='Keep transformed training/validation images in RAM')
     parser.add_argument('--seeds', type=int, nargs='+')
     for flag in ['epochs', 'evaluator-epochs', 'batch-size', 'train-limit', 'val-limit', 'eval-samples', 'metric-repeats', 'width', 'diffusion-steps', 'flow-steps']:
         parser.add_argument('--' + flag, type=int)
@@ -89,7 +90,7 @@ def run(args, cfg):
         write_report(root)
         return
     train, val, test = load_datasets(cfg['dataset'], args.data_root, cfg['split_seed'], cfg['train_limit'], cfg['val_limit'])
-    cached = 0 < cfg['train_limit'] <= 12000 and 0 < cfg['val_limit'] <= 2000
+    cached = args.cache_data or (0 < cfg['train_limit'] <= 12000 and 0 < cfg['val_limit'] <= 2000)
     if cached:
         train, val = cache_dataset(train), cache_dataset(val)
     channels, size, classes = SPECS[cfg['dataset']]
