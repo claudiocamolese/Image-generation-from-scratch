@@ -1,246 +1,132 @@
-import comet_ml
+"""Training loops and epoch-boundary resumable checkpoints."""
+import json
+import os
+import random
+import time
+from pathlib import Path
+import numpy as np
 import torch
-
-from torch.optim import Adam, AdamW
-from torch.optim.lr_scheduler import StepLR, CosineAnnealingLR
-from tqdm import tqdm
-from loss import Loss
-import torch.nn.functional as F
-
-# --------- Diffusion -------------
-from models.diffusion.utils.probability import diffusion_coeff, marginal_prob_std
-from utils.printing import printing_model
-from utils.printing import printing_train
-# ---------------------------------
-
-# ------------ GAN ----------------
-from models.gan.gan import weights_init_gan 
-# ---------------------------------
+from torch.nn import functional as F
+from dataset import make_loader
+from models.generative import build_model
 
 
-class Trainer():
-    def __init__(self, train_loader, val_loader, device, track_flag, experiment, dataset_name) -> None:
-        self.device = device
-        self.train_loader = train_loader
-        self.val_loader = val_loader
-        self.track_flag = track_flag
-        self.experiment = experiment 
-        self.dataset_name = dataset_name
-        
-    
-    def train_diffusion_model(self, model, epochs, lr):
-        self.model = model
-        self.epochs = epochs
-        self.lr = lr
-        self.model_name = "Diffusion_model"
-        last_loss= float('inf')
-
-        self.loss = Loss(model= self.model)        
-
-        printing_train(self.model_name)
-
-        if self.track_flag:
-            self.experiment.log_parameter("learning_rate", self.lr)
-            self.experiment.log_parameter("epochs", self.epochs)
-            self.experiment.log_parameter("model_name", self.model_name)
+def seed_everything(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
 
 
-        self.model.to(self.device)
-        self.model.train()
-        printing_model(model= self.model, model_name= self.model_name)
+def atomic_save(obj, path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + '.tmp')
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
 
-        optimizer = Adam(self.model.parameters(), lr= self.lr)
-        #scheduler = StepLR(optimizer= optimizer, step_size=25)
-        scheduler = CosineAnnealingLR(optimizer= optimizer, T_max= self.epochs, eta_min=1e-5)
 
-        for epoch in range(self.epochs):
-            avg_loss = 0.
-            num_items = 0
+def load_checkpoint(path, device='cpu'):
+    return torch.load(path, map_location=device, weights_only=True)
 
-            batch_bar = tqdm(self.train_loader, desc=f"Epoch {epoch+1} Loss: 0.000")
 
-            for step, (img_batch, label_batch) in enumerate(batch_bar):
-                img_batch = img_batch.to(self.device)
-                label_batch = label_batch.to(self.device)
-                # if "ldm" in model_name:
-                #     loss = loss_fn_cond_ldm(self.model, img_batch, label_batch, marginal_prob_std_fn)
-                # else:
-                marginal_fn = lambda t_: marginal_prob_std(t_, device=self.device)  
-                loss = self.loss.loss_diffusion(img_batch= img_batch, label_batch= label_batch, marginal_prob_std= marginal_fn, device= self.device)
-                
-                optimizer.zero_grad()
+def gan_step(model, x, y, optimizers):
+    gen_opt, dis_opt = optimizers
+    dis_opt.zero_grad(set_to_none=True)
+    fake = model.sample(y).detach()
+    dloss = F.softplus(-model.discriminate(x, y)).mean() + F.softplus(model.discriminate(fake, y)).mean()
+    dloss.backward()
+    dis_opt.step()
+    for p in list(model.encoder.parameters()) + list(model.discriminator.parameters()):
+        p.requires_grad_(False)
+    gen_opt.zero_grad(set_to_none=True)
+    gloss = F.softplus(-model.discriminate(model.sample(y), y)).mean()
+    gloss.backward()
+    gen_opt.step()
+    for p in list(model.encoder.parameters()) + list(model.discriminator.parameters()):
+        p.requires_grad_(True)
+    return {'generator_loss': gloss.item(), 'discriminator_loss': dloss.item()}
+
+
+def fit(method, architecture, train_data, val_data, run_dir, settings, device='cpu', resume=False):
+    run_dir = Path(run_dir)
+    path = run_dir / 'last.pt'
+    seed_everything(settings['seed'])
+    model = build_model(method, architecture).to(device)
+    if method == 'gan':
+        optimizers = [torch.optim.Adam(model.generator.parameters(), lr=settings['lr'], betas=(.5, .999)),
+                      torch.optim.Adam(list(model.encoder.parameters()) + list(model.discriminator.parameters()), lr=settings['lr'], betas=(.5, .999))]
+    else:
+        optimizers = [torch.optim.Adam(model.parameters(), lr=settings['lr'])]
+    loader = make_loader(train_data, settings['batch_size'], True, settings['seed'])
+    val_loader = make_loader(val_data, settings['batch_size'])
+    history, start, elapsed = [], 0, 0.
+    if path.exists():
+        if not resume:
+            raise FileExistsError(f'{path} exists; use --resume or another --output')
+        saved = load_checkpoint(path, device)
+        if saved['architecture'] != architecture or saved['method'] != method:
+            raise ValueError('Checkpoint architecture or method mismatch')
+        for key, value in settings.items():
+            if key != 'epochs' and saved['settings'].get(key) != value:
+                raise ValueError(f'Cannot resume with changed {key}')
+        model.load_state_dict(saved['state_dict'])
+        for opt, state in zip(optimizers, saved['optimizers']):
+            opt.load_state_dict(state)
+        history, start, elapsed = saved['history'], saved['epoch'], saved['training_seconds']
+        torch.set_rng_state(saved['rng_cpu'].cpu())
+        loader.generator.set_state(saved['rng_loader'].cpu())
+        if device.startswith('cuda') and saved['rng_cuda']:
+            torch.cuda.set_rng_state_all([s.cpu() for s in saved['rng_cuda']])
+    elif resume:
+        print(f'No checkpoint at {path}; training from scratch.', flush=True)
+    for epoch in range(start, settings['epochs']):
+        begin = time.perf_counter()
+        model.train()
+        totals, count = {}, 0
+        for x, y in loader:
+            x, y = x.to(device), y.to(device)
+            if method == 'gan':
+                metrics = gan_step(model, x, y, optimizers)
+            else:
+                optimizers[0].zero_grad(set_to_none=True)
+                loss, details = model.objective(x, y)
+                if not torch.isfinite(loss):
+                    raise FloatingPointError(f'Nonfinite {method} objective')
                 loss.backward()
-                optimizer.step()
-
-                avg_loss += loss.item() * img_batch.shape[0]
-                num_items += img_batch.shape[0]
-                
-                batch_bar.set_description(f"Epoch {epoch + 1} Loss: {loss.item():.4f}")
-            
-                if self.track_flag and (step % 40 == 0):
-                    self.experiment.log_metric("batch_loss", loss.item(), step=epoch * len(self.train_loader) + step)
-                        
-            scheduler.step()
-            lr_current = scheduler.get_last_lr()[0]
-
-            epoch_loss = avg_loss / num_items
-            print('{} Average Loss: {:5f} lr {:.1e}'.format(epoch + 1, epoch_loss, lr_current))
-            
-            if self.track_flag:
-                self.experiment.log_metric("epoch_loss", epoch_loss, step=epoch)
-                self.experiment.log_metric("learning_rate", lr_current, step=epoch)
-
-            if epoch_loss < last_loss:
-                torch.save(self.model.state_dict(), f"./models/diffusion/checkpoints/{self.dataset_name}/final_model.pth")
-                last_loss = epoch_loss
-                print(f"New model saved in models/diffusion/checkpoints/{self.dataset_name}/ !")
-
-            if self.track_flag:    
-                self.experiment.log_asset(f"./models/diffusion/checkpoints/{self.dataset_name}/final_model.pth")
-
-    def train_gan_model(self, generator, discriminator, epochs, g_lr, d_lr, n_critic, latent_size, num_classes, gp_lambda=10.0):
-        """
-        Training for Conditional Generator and Discriminator.
-        Uses WGAN-GP upgrades for stability
-        """
-        self.generator = generator
-        self.discriminator = discriminator
-        self.loss = Loss(model=self.discriminator)
-        self.epochs = epochs
-        self.g_lr = g_lr
-        self.d_lr = d_lr
-        self.n_critic = n_critic  # Number of upgrades of the discriminator between two upgrades of the generator
-        self.latent_size = latent_size
-        self.num_classes = num_classes
-        self.gp_lambda = gp_lambda
-        self.model_name = "Conditional_GAN"
-        
-        best_d_loss = float('inf')
-        g_losses, d_losses = [], []
-        iters = 0
-        
-        # Class preparation for fixed noise
-        # all_labels is the identity matrix (one-hot embedding)
-        all_labels = torch.eye(self.num_classes, dtype=torch.float32, device=self.device)
-        
-        printing_train(self.model_name)
-
-        if self.track_flag:
-            self.experiment.log_parameter("g_learning_rate", self.g_lr)
-            self.experiment.log_parameter("d_learning_rate", self.d_lr)
-            self.experiment.log_parameter("epochs", self.epochs)
-            self.experiment.log_parameter("n_critic", self.n_critic)
-            self.experiment.log_parameter("gp_lambda", self.gp_lambda)
-            self.experiment.log_parameter("model_name", self.model_name)
-
-
-        self.generator.apply(weights_init_gan)
-        self.discriminator.apply(weights_init_gan)
-        
-        self.generator.to(self.device).train()
-        self.discriminator.to(self.device).train()
-        
-        printing_model(model=self.generator, model_name="Generator")
-        printing_model(model=self.discriminator, model_name="Discriminator")
-
-        # optimizers
-        adamw_lambda = 0.0
-        g_optimizer = AdamW(self.generator.parameters(), lr=self.g_lr, betas=(0., 0.9))
-        d_optimizer = AdamW(self.discriminator.parameters(), lr=self.d_lr, betas=(0., 0.9))
-                
-        for epoch in range(self.epochs):
-            
-            batch_bar = tqdm(self.train_loader, desc=f"Epoch {epoch+1}")
-
-            for step, (real_images, real_class_indices) in enumerate(batch_bar):
-                
-                # real_class_indices assumed as a tensor of indices
-                batch_size = real_images.size(0)
-                
-                real_images = real_images.to(self.device)
-                # Convertion of indices in one-hot vectors
-                real_class_labels = all_labels[real_class_indices].to(self.device) 
-                
-                # --- Discriminator upgrade ---
-                d_optimizer.zero_grad()
-                
-                # 1. Output on real images (V(D, G))
-                d_output_real = self.discriminator(real_images, real_class_labels)
-                
-                # 2. generation of fake images for discriminator
-                noise = torch.randn((batch_size, self.latent_size), device=self.device)
-                
-                with torch.no_grad(): 
-                    fake_image = self.generator(noise, real_class_labels) 
-                
-                d_output_fake = self.discriminator(fake_image, real_class_labels)
-                
-                d_loss = self.loss.discriminator_loss(real_images, fake_image, d_output_real, d_output_fake, real_class_labels, self.gp_lambda, batch_size, self.device)
-
-                # Backpropagation and upgrade
-                d_loss.backward()
-                d_optimizer.step()
-                
-                
-                # --- Generator Upgrade ---
-                if step % self.n_critic == 0:
-                    g_optimizer.zero_grad()
-                    
-                    # casual class labels for a robust training
-                    fake_class_indices = torch.randint(self.num_classes, size=[batch_size], device=self.device)
-                    fake_class_labels = all_labels[fake_class_indices]
-                    
-                    # New fake image
-                    noise = torch.randn((batch_size, self.latent_size), device=self.device)
-                    fake_image = self.generator(noise, fake_class_labels)
-                    
-                    # discriminator output on fake image
-                    d_output_fake_for_g = self.discriminator(fake_image, fake_class_labels)
-                    
-                    g_loss = self.loss.generator_loss(d_output_fake_for_g)
-                    
-                    # Backpropagation and upgrade
-                    g_loss.backward()
-                    g_optimizer.step()
-                    
-                    g_losses.append(g_loss.item())
-                
-                d_losses.append(d_loss.item())
-                
-                batch_bar.set_description(f"Epoch {epoch + 1} | D_Loss: {d_loss.item():.4f} | G_Loss: {g_loss.item():.4f}")
-
-                if self.track_flag and (step % 40 == 0):
-                    self.experiment.log_metric("D_batch_loss", d_loss.item(), step=epoch * len(self.train_loader) + step)
-                    if step % self.n_critic == 0:
-                        self.experiment.log_metric("G_batch_loss", g_loss.item(), step=epoch * len(self.train_loader) + step)
-                        
-                iters += 1
-            
-            avg_g_loss = sum(g_losses[-len(self.train_loader)//self.n_critic:]) / (len(self.train_loader)//self.n_critic) if len(g_losses) > 0 else 0
-            avg_d_loss = sum(d_losses[-len(self.train_loader):]) / len(self.train_loader) if len(d_losses) > 0 else 0
-            
-            print('{} Average D_Loss: {:5f} | Average G_Loss: {:5f}'.format(
-                epoch + 1, avg_d_loss, avg_g_loss
-            ))
-            
-            if self.track_flag:
-                self.experiment.log_metric("epoch_D_loss", avg_d_loss, step=epoch)
-                self.experiment.log_metric("epoch_G_loss", avg_g_loss, step=epoch)
-
-            if abs(avg_d_loss) < abs(best_d_loss):
-                pass
-            
-            torch.save(self.generator.state_dict(), f"./models/gan/checkpoints/{self.dataset_name}/generator_final_model.pth")
-            torch.save(self.discriminator.state_dict(), f"./models/gan/checkpoints/{self.dataset_name}/discriminator_final_model.pth")
-            best_d_loss = avg_d_loss
-            print(f"New models saved in models/gan/checkpoints/{self.dataset_name}/ !")
-
-            if self.track_flag:    
-                self.experiment.log_asset(f"./models/gan/checkpoints/{self.dataset_name}/generator_final_model.pth")
-                self.experiment.log_asset(f"./models/gan/checkpoints/{self.dataset_name}/discriminator_final_model.pth")
-
-    def train_vae_model(self):
-        pass
-    
-    def train_flowbased_model(self):
-        pass
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 5.)
+                optimizers[0].step()
+                metrics = {'loss': loss.item(), **{k: float(v) for k, v in details.items()}}
+            for key, val in metrics.items():
+                totals[key] = totals.get(key, 0.) + val * len(x)
+            count += len(x)
+        row = {'epoch': epoch + 1, **{k: v / count for k, v in totals.items()}}
+        # Fixed validation randomness makes epoch objectives comparable.
+        if method != 'gan':
+            model.eval()
+            with torch.random.fork_rng(devices=[torch.device(device).index or 0] if device.startswith('cuda') else []):
+                torch.manual_seed(1729)
+                val_total, val_n = 0., 0
+                with torch.inference_mode():
+                    for x, y in val_loader:
+                        loss, _ = model.objective(x.to(device), y.to(device))
+                        val_total += float(loss) * len(x)
+                        val_n += len(x)
+                row['val_loss'] = val_total / val_n
+        if device.startswith('cuda'):
+            torch.cuda.synchronize()
+        elapsed += time.perf_counter() - begin
+        row['training_seconds'] = elapsed
+        history.append(row)
+        checkpoint = {'format_version': 1, 'method': method, 'architecture': architecture, 'settings': settings,
+                      'epoch': epoch + 1, 'state_dict': model.state_dict(), 'optimizers': [o.state_dict() for o in optimizers],
+                      'history': history, 'training_seconds': elapsed, 'rng_cpu': torch.get_rng_state(),
+                      'rng_loader': loader.generator.get_state(),
+                      'rng_cuda': torch.cuda.get_rng_state_all() if device.startswith('cuda') else []}
+        atomic_save(checkpoint, path)
+        (run_dir / 'history.json').write_text(json.dumps(history, indent=2) + '\n')
+        print(f'{method} seed={settings["seed"]} ' + json.dumps(row), flush=True)
+    return model

@@ -1,3 +1,5 @@
+> **Implementazione storica VE-SDE.** Per il benchmark comune GAN/VAE/DDPM/flow matching usare il [README principale](../../README.md). Le descrizioni DDPM sotto sono storiche: questo codice usa uno score model VE-SDE, non il nuovo DDPM a schedule coseno.
+
 # Diffusion Model
 The model is a **Conditional Denoising Diffusion Probabilistic Model (DDPM)** built as a U-Net with **Spatial Transformer blocks**. Its goal is to learn to predict the noise added to an image according to a diffusion process.
 

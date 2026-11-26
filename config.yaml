@@ -1,23 +1,17 @@
-comet :
-  project_name : "generative AI"
-  api_key : "udiGvywgHQaHC30AylI8hOeyI"
-
-train:
-    dm :
-        lr: 1e-3
-        epochs : 400
-
-train:
-  gan:
-    epochs: 200
-    g_lr: 5e-5
-    d_lr: 5e-5
-    n_critic: 9
-    gp_lambda: 5.0
-
-model:
-  gan:
-    latent_size: 100
-    generator_size: 256
-    discriminator_size: 256
-    hidden_size: 1024
+# Identical data, epoch and batch budgets across all four methods.
+dataset: fashion
+split_seed: 42
+seeds: [42, 43, 44]
+epochs: 30
+evaluator_epochs: 8
+batch_size: 128
+lr: 0.0002
+width: 16
+latent: 32
+timesteps: 100
+train_limit: 0
+val_limit: 0
+eval_samples: 2000
+metric_repeats: 50
+diffusion_steps: 50
+flow_steps: 25

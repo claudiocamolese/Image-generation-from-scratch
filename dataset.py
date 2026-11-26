@@ -1,165 +1,39 @@
+"""Reproducible, disjoint training/validation and official test splits."""
 import torch
-import os
-
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset, random_split
 from torchvision import datasets, transforms
-from torch.utils.data import random_split
+
+SPECS = {'mnist': (1, 28, 10), 'fashion': (1, 28, 10), 'cifar10': (3, 32, 10), 'cifar100': (3, 32, 100)}
+
+
+def load_datasets(name, root='data', seed=42, train_limit=0, val_limit=0):
+    channels, _, _ = SPECS[name]
+    transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize([.5] * channels, [.5] * channels)])
+    cls = {'mnist': datasets.MNIST, 'fashion': datasets.FashionMNIST, 'cifar10': datasets.CIFAR10, 'cifar100': datasets.CIFAR100}[name]
+    # Fashion's original HTTP mirror is often unavailable.
+    if name == 'fashion':
+        cls.mirrors = ['https://fashion-mnist.s3-website.eu-central-1.amazonaws.com/', 'https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/']
+    full = cls(root=root, train=True, download=True, transform=transform)
+    test = cls(root=root, train=False, download=True, transform=transform)
+    nval = len(full) // 5
+    train, val = random_split(full, [len(full) - nval, nval], generator=torch.Generator().manual_seed(seed))
+    if train_limit:
+        train = Subset(train, range(min(train_limit, len(train))))
+    if val_limit:
+        val = Subset(val, range(min(val_limit, len(val))))
+    return train, val, test
+
+
+def make_loader(data, batch_size=128, shuffle=False, seed=42):
+    return DataLoader(data, batch_size=batch_size, shuffle=shuffle, num_workers=0,
+                      generator=torch.Generator().manual_seed(seed))
+
 
 class MyDataloader:
-    def __init__(self, dataset_name, root="./data", seed=42):
-        """
-        Args:
-            dataset_name (str): dataset name in torchvision.datasets
-            root (str): path to save files
-            seed (int): seed for random_split
-        """
-        self.name = dataset_name
-        self.root = root
+    """Compatibility interface for historical code."""
+    def __init__(self, dataset_name, root='data', seed=42):
+        self.datasets = load_datasets(dataset_name, root, seed)
         self.seed = seed
 
-        if self.name == 'mnist':
-            self.train_loader, self.val_loader, self.test_loader = self._mnist()
-        elif self.name == 'fashion':
-            self.train_loader, self.val_loader, self.test_loader = self._fashion()
-        elif self.name == 'cifar10':
-            os.makedirs(f"data/{self.name}/", exist_ok= True)
-            self.train_loader, self.val_loader, self.test_loader = self._cifar10()
-        elif self.name == 'cifar100':
-            os.makedirs(f"data/{self.name}/", exist_ok= True)
-            self.train_loader, self.val_loader, self.test_loader = self._cifar100()
-        else:
-            raise ValueError(f"Dataset {dataset_name} not supported.")
-
-    def _mnist(self):
-
-        transform = transforms.Compose([
-            transforms.ToTensor(),
-            transforms.Normalize((0.5,), (0.5,))
-        ])
-
-        full_train = datasets.MNIST(
-            root=self.root,
-            train=True,
-            download=True,
-            transform=transform
-        )
-        test_dataset = datasets.MNIST(
-            root=self.root,
-            train=False,
-            download=True,
-            transform=transform
-        )
-
-        train_size = int(0.8 * len(full_train))
-        val_size = len(full_train) - train_size
-
-        # Split riproducibile
-        generator = torch.Generator().manual_seed(self.seed)
-        train_dataset, val_dataset = random_split(full_train, [train_size, val_size], generator=generator)
-        
-        train_loader = DataLoader(train_dataset, batch_size= 64, shuffle=True)
-        val_loader   = DataLoader(val_dataset, batch_size= 64, shuffle=False)
-        test_loader  = DataLoader(test_dataset, batch_size= 64, shuffle=False)
-        
-        return train_loader, val_loader, test_loader
-
-    def _fashion(self):
-
-        transform = transforms.Compose([
-            transforms.ToTensor(),
-            transforms.Normalize((0.5,), (0.5,))
-        ])
-
-        full_train = datasets.FashionMNIST(
-            root=self.root,
-            train=True,
-            download=True,
-            transform=transform
-        )
-        test_dataset = datasets.FashionMNIST(
-            root=self.root,
-            train=False,
-            download=True,
-            transform=transform
-        )
-
-        train_size = int(0.8 * len(full_train))
-        val_size = len(full_train) - train_size
-
-        generator = torch.Generator().manual_seed(self.seed)
-        train_dataset, val_dataset = random_split(full_train, [train_size, val_size], generator=generator)
-        
-        train_loader = DataLoader(train_dataset, batch_size= 64, shuffle=True)
-        val_loader   = DataLoader(val_dataset, batch_size= 64, shuffle=False)
-        test_loader  = DataLoader(test_dataset, batch_size= 64, shuffle=False)
-
-        return train_loader, val_loader, test_loader
-    
-    def _cifar10(self):
-
-        transform = transforms.Compose([
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.5,0.5,0.5], std=[0.5,0.5,0.5])])
-
-        full_train = datasets.CIFAR10(
-            root=f"{self.root}/{self.name}/",
-            train=True,
-            download=True,
-            transform=transform
-        )
-        test_dataset = datasets.CIFAR10(
-            root=f"{self.root}/{self.name}/",
-            train=False,
-            download=True,
-            transform=transform
-        )
-
-        train_size = int(0.8 * len(full_train))
-        val_size = len(full_train) - train_size
-
-        generator = torch.Generator().manual_seed(self.seed)
-        train_dataset, val_dataset = random_split(full_train, [train_size, val_size], generator=generator)
-        
-        train_loader = DataLoader(train_dataset, batch_size= 64, shuffle=True)
-        val_loader   = DataLoader(val_dataset, batch_size= 64, shuffle=False)
-        test_loader  = DataLoader(test_dataset, batch_size= 64, shuffle=False)
-
-        return train_loader, val_loader, test_loader
-    
-
-    def _cifar100(self):
-
-        transform = transforms.Compose([
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.5,0.5,0.5], std=[0.5,0.5,0.5])])
-
-        full_train = datasets.CIFAR10(
-            root=f"{self.root}/{self.name}/",
-            train=True,
-            download=True,
-            transform=transform
-        )
-        test_dataset = datasets.CIFAR10(
-            root=f"{self.root}/{self.name}/",
-            train=False,
-            download=True,
-            transform=transform
-        )
-
-        train_size = int(0.8 * len(full_train))
-        val_size = len(full_train) - train_size
-
-        generator = torch.Generator().manual_seed(self.seed)
-        train_dataset, val_dataset = random_split(full_train, [train_size, val_size], generator=generator)
-        
-        train_loader = DataLoader(train_dataset, batch_size= 64, shuffle=True)
-        val_loader   = DataLoader(val_dataset, batch_size= 64, shuffle=False)
-        test_loader  = DataLoader(test_dataset, batch_size= 64, shuffle=False)
-
-        return train_loader, val_loader, test_loader
-
     def get_dataloader(self):
-        """
-            Returns the dataloader: train, val, test
-        """
-        return self.train_loader, self.val_loader, self.test_loader
+        return tuple(make_loader(d, 64, i == 0, self.seed) for i, d in enumerate(self.datasets))

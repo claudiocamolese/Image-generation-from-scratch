@@ -3,7 +3,7 @@ from torchviz import make_dot
 
 class PlotModel():
     """Generate and plot the computational graph of a PyTorch model."""
-    
+
     def __init__(self, model, device, in_channel=1, img_size=28):
         """Initialize the PlotModel helper with dynamic dimensions.
 
@@ -17,10 +17,10 @@ class PlotModel():
         self.device = device
         self.in_channel = in_channel
         self.img_size = img_size
-        
+
         self.model.to(self.device)
         self.model.eval()
-        
+
     def input_diffusion(self):
         """Create random diffusion inputs for testing the model using configured dims.
 
@@ -29,10 +29,20 @@ class PlotModel():
         """
         batch_size = 2
         # Usa le variabili in_channel e img_size definite nell'init
-        img = torch.randn(batch_size, self.in_channel, self.img_size, self.img_size, device=self.device) 
-        t   = torch.rand(batch_size, device=self.device)               
-        labels = torch.randint(0, 10, (batch_size,), device=self.device)   
+        img = torch.randn(batch_size, self.in_channel, self.img_size, self.img_size, device=self.device)
+        t   = torch.rand(batch_size, device=self.device)
+        labels = torch.randint(0, 10, (batch_size,), device=self.device)
         return img, t, labels
+
+    def input_flow_match(self):
+        """Create random inputs for FlowMatchingClassCond models."""
+        batch_size = 2
+
+        img = torch.randn(batch_size, self.in_channel, self.img_size, self.img_size, device=self.device)
+        labels = torch.randint(0, 10, (batch_size,), device=self.device)
+
+        return (img, labels)
+
 
     def plot_model(self, input, path):
         """Plot and save the model's computational graph.
@@ -41,9 +51,9 @@ class PlotModel():
             input (tuple): Tuple containing model inputs.
             path (str): Directory where the graph will be saved.
         """
-        # Esegue il forward pass dummy (*input spacchetta la tupla img, t, labels)
+
         y = self.model(*input)
-        
+
         # Genera il grafico
         dot = make_dot(y, params=dict(self.model.named_parameters()))
         dot.format = 'png'

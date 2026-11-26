@@ -1,158 +1,164 @@
-import comet_ml
-from comet_ml import Experiment
+"""One entry point for the four-method reproducible experiment."""
+import argparse
+import json
+import platform
+import subprocess
+import sys
+from pathlib import Path
+import numpy as np
 import torch
-
-import os
 import yaml
-
-from train import Trainer
-from test import Tester
-from utils.plotting import PlotModel
-from utils.parser import parse_args
-
-# ---------- Diffusion ---------------------
-from dataset import MyDataloader
-from models.diffusion.diffusion import DiffusionModel
-from models.diffusion.utils.probability import marginal_prob_std, diffusion_coeff
-from models.diffusion.utils.visualizer import Visualizer
-# ------------------------------------------
-
-# ------------ GAN ----------------
-from models.gan.gan import ConditionalDiscriminator, ConditionalGenerator
-# ---------------------------------
-
-def main(args, dataset_name):
-    
-    with open('config.yaml', 'r') as file:
-        config_file = yaml.safe_load(file) 
-
-    if args.track:
-        experiment = Experiment(api_key=config_file['comet']['api_key'], 
-                                         project_name=config_file['comet']['project_name'])
-
-    device = 'cuda' if torch.cuda.is_available() else 'cpu'
-
-    dataloader = MyDataloader(dataset_name= dataset_name)
-    train_loader, val_loader, test_loader = dataloader.get_dataloader()
-
-    images, labels = next(iter(train_loader))
-    B, channels, high, width = images.shape
+from dataset import SPECS, load_datasets, make_loader
+from evaluation import Classifier, balanced_test_subset, evaluate, extract, train_evaluator
+from metrics import distribution_metrics
+from models.generative import MODELS, build_model
+from train import fit, load_checkpoint
 
 
-    os.makedirs(f"./models/diffusion/checkpoints/{dataset_name}/", exist_ok=True)
-
-    if args.train :
-        trainer = Trainer(train_loader= train_loader,
-                          val_loader= val_loader,
-                          device= device,
-                          experiment= experiment if args.track else None,
-                          track_flag = True if args.track else False,
-                          dataset_name = dataset_name)
-
-        if args.gan:
-            epochs = config_file['train']['gan']['epochs']
-            g_lr = float(config_file['train']['gan']['g_lr'])
-            d_lr = float(config_file['train']['gan']['d_lr'])
-            n_critic = int(config_file['train']['gan']['n_critic'])
-            gp_lambda = float(config_file['train']['gan']['gp_lambda'])
-
-            latent_size = config_file['model']['gan']['latent_size']
-            generator_size = config_file['model']['gan']['generator_size']
-            discriminator_size = config_file['model']['gan']['discriminator_size']
-            hidden_size = config_file['model']['gan']['hidden_size']
-            num_classes = 10
-
-            generator = ConditionalGenerator(num_classes=num_classes, 
-                                            generator_size=generator_size, 
-                                            latent_size=latent_size)
-            
-            discriminator = ConditionalDiscriminator(num_classes=num_classes, 
-                                                    discriminator_size=discriminator_size, 
-                                                    hidden_size=hidden_size)
-
-            trainer.train_gan_model(generator=generator, 
-                            discriminator=discriminator, 
-                            epochs=epochs, 
-                            g_lr=g_lr, 
-                            d_lr=d_lr, 
-                            n_critic=n_critic, 
-                            latent_size=latent_size,
-                            num_classes=num_classes,
-                            gp_lambda=gp_lambda)
-
-        elif args.dm:
-            epochs = config_file['train']['dm']['epochs']
-            lr = float(config_file['train']['dm']['lr'])
-
-            model = DiffusionModel(marginal_prob_std= marginal_prob_std, 
-                                   channels= [32, 64, 128, 256] if channels==1 else [128, 256, 512, 1024],
-                                   embed_dim= 256 if channels==1 else 512,
-                                   text_dim= 256 if channels==1 else 512,
-                                   in_channels= channels, 
-                                   img_size= high)
-            
-            
-            plotter = PlotModel(model= model, device = device, in_channel= channels, img_size= high)
-            plotter.plot_model(input= plotter.input_diffusion(), path="./figures/diffusion/model/")
-
-            trainer.train_diffusion_model(model= model, epochs= epochs, lr= lr)
-
-    if args.test:
-        tester = Tester(test_loader= test_loader, 
-                        device= device, 
-                        track_flag= True if args.track else False,
-                        experiment= experiment if args.track else None)
-
-        if args.gan:
-            gen_path = f"./models/gan/checkpoints/{dataset_name}/generator.pth"
-            disc_path = f"./models/gan/checkpoints/{dataset_name}/discriminator.pth"
-            
-            num_classes = 10
-            latent_size = config_file['model']['gan']['latent_size']
-            generator_size = config_file['model']['gan']['generator_size']
-            channels = channels
-            img_size = high
-            
-            generator_arch_for_test = ConditionalGenerator(num_classes=num_classes, 
-                                                        generator_size=generator_size, 
-                                                        latent_size=latent_size)
-            
-            path_to_best_weights = f"./models/gan/checkpoints/{dataset_name}/generator_final_model.pth"
-            
-            tester.test_gan(
-                generator_arch=generator_arch_for_test, 
-                path_to_weights=path_to_best_weights, 
-                num_classes=num_classes, 
-                latent_size=latent_size,
-                img_size=img_size,
-                channels=channels,
-                dataset_name=dataset_name,
-                images_per_class=10
-            )
-
-        if args.dm:
-            path = f"./models/diffusion/checkpoints/{dataset_name}/final_model.pth"
-            
-            diffusion_model = DiffusionModel(marginal_prob_std= marginal_prob_std, 
-                                   channels= [32, 64, 128, 256] if channels==1 else [128, 256, 512, 1024],
-                                   embed_dim= 256 if channels==1 else 512,
-                                   text_dim= 256 if channels==1 else 512,
-                                   in_channels= channels, 
-                                   img_size= high)
-            model = tester.test_diffusion(model= diffusion_model, path= path)
-
-            visualizer = Visualizer(
-                sampler= diffusion_model.sampling_technique,
-                marginal_fn= diffusion_model.marginal_prob_std,
-                diffusion_coeff_fn= diffusion_coeff,
-                device= device,
-                dataset_name= dataset_name
-            )
-
-            visualizer.visualize_classes(diffusion_model, sample_batch_size= 16, num_steps= 250)
-            visualizer.visualize_steps(diffusion_model, digit= 4, sample_batch_size= 16)
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=['benchmark', 'train', 'evaluate', 'report'], nargs='?', default='benchmark')
+    parser.add_argument('--config', default='config.yaml')
+    parser.add_argument('--dataset', choices=list(SPECS))
+    parser.add_argument('--model', choices=['all', *MODELS], default='all')
+    parser.add_argument('--output', default='runs/reference')
+    parser.add_argument('--data-root', default='data')
+    parser.add_argument('--device', default='auto')
+    parser.add_argument('--threads', type=int, default=2)
+    parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--seeds', type=int, nargs='+')
+    for flag in ['epochs', 'evaluator-epochs', 'batch-size', 'train-limit', 'val-limit', 'eval-samples', 'metric-repeats', 'width', 'diffusion-steps', 'flow-steps']:
+        parser.add_argument('--' + flag, type=int)
+    # Earlier repository commands remain usable.
+    parser.add_argument('--train', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--test', action='store_true', help=argparse.SUPPRESS)
+    for flag in ['gan', 'vae', 'dm', 'fm', 'mnist', 'fashion', 'cifar10']:
+        parser.add_argument('--' + flag, action='store_true', help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    cfg = yaml.safe_load(Path(args.config).read_text())
+    for key in list(cfg):
+        value = getattr(args, key, None)
+        if value is not None:
+            cfg[key] = value
+    for name in SPECS:
+        if getattr(args, name, False):
+            cfg['dataset'] = name
+    for flag, method in [('gan', 'gan'), ('vae', 'vae'), ('dm', 'diffusion'), ('fm', 'flow')]:
+        if getattr(args, flag):
+            args.model = method
+    if args.train or args.test:
+        args.command = 'benchmark' if args.train and args.test else 'train' if args.train else 'evaluate'
+    for key in ['epochs', 'evaluator_epochs', 'batch_size', 'metric_repeats']:
+        if cfg[key] < 1:
+            parser.error(f'{key} must be positive')
+    if cfg['eval_samples'] < 8 * SPECS[cfg['dataset']][2]:
+        parser.error('eval_samples must allow at least 8 samples per class')
+    if cfg['width'] < 4 or cfg['width'] % 4:
+        parser.error('width must be a positive multiple of 4')
+    if min(cfg['train_limit'], cfg['val_limit']) < 0:
+        parser.error('Dataset limits must be nonnegative')
+    if not 1 <= cfg['diffusion_steps'] <= cfg['timesteps'] or cfg['flow_steps'] < 1:
+        parser.error('Invalid sampler step count')
+    if len(set(cfg['seeds'])) != len(cfg['seeds']):
+        parser.error('Training seeds must be unique')
+    return args, cfg
 
 
-if __name__ == "__main__":
-    args, dataset_name = parse_args()
-    main(args, dataset_name)
+def run(args, cfg):
+    from report import write_report
+    root = Path(args.output) / cfg['dataset']
+    if args.command == 'report':
+        write_report(root)
+        return
+    torch.set_num_threads(args.threads)
+    device = ('cuda' if torch.cuda.is_available() else 'cpu') if args.device == 'auto' else args.device
+    root.mkdir(parents=True, exist_ok=True)
+    config_path = root / 'config.json'
+    # The root is one experiment; refuse mixing incompatible data/settings.
+    if config_path.exists():
+        old = json.loads(config_path.read_text())
+        if old != cfg:
+            raise ValueError('Experiment config changed. Use a new --output directory.')
+    else:
+        config_path.write_text(json.dumps(cfg, indent=2) + '\n')
+    expected = [root / f'seed_{seed}' / method / 'metrics.json' for seed in cfg['seeds'] for method in (list(MODELS) if args.model == 'all' else [args.model])]
+    if args.resume and args.command == 'benchmark' and all(path.exists() for path in expected):
+        print(f'{root}: benchmark already complete; reusing saved results.', flush=True)
+        write_report(root)
+        return
+    train, val, test = load_datasets(cfg['dataset'], args.data_root, cfg['split_seed'], cfg['train_limit'], cfg['val_limit'])
+    channels, size, classes = SPECS[cfg['dataset']]
+    architecture = dict(channels=channels, size=size, classes=classes, width=cfg['width'], latent=cfg['latent'], timesteps=cfg['timesteps'])
+    settings = {k: cfg[k] for k in ['epochs', 'batch_size', 'lr', 'split_seed', 'train_limit', 'val_limit']}
+    settings['dataset'] = cfg['dataset']
+    provenance = {'python': platform.python_version(), 'torch': torch.__version__, 'device': device,
+                  'platform': platform.platform(), 'threads': args.threads,
+                  'train_images': len(train), 'val_images': len(val), 'test_images': len(test),
+                  'git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+                  'git_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()),
+                  'command': sys.argv, 'checkpoint_selection': 'last epoch for every method; equal data exposure'}
+    (root / 'environment.json').write_text(json.dumps(provenance, indent=2) + '\n')
+    methods = list(MODELS) if args.model == 'all' else [args.model]
+    if args.command in ('benchmark', 'train'):
+        for seed in cfg['seeds']:
+            for method in methods:
+                fit(method, architecture, train, val, root / f'seed_{seed}' / method,
+                    {**settings, 'seed': seed}, device, args.resume)
+    if args.command in ('benchmark', 'evaluate'):
+        evaluator_dir = root / 'evaluator'
+        classifier_path = evaluator_dir / 'classifier.pt'
+        if classifier_path.exists():
+            saved = load_checkpoint(classifier_path, device)
+            if saved['architecture'] != architecture or saved['settings'] != settings:
+                raise ValueError('Evaluator configuration mismatch')
+            classifier = Classifier(channels, classes).to(device)
+            classifier.load_state_dict(saved['state_dict'])
+            classifier.eval()
+            metadata = json.loads((evaluator_dir / 'classifier.json').read_text())
+        else:
+            classifier, metadata = train_evaluator(train, val, test, architecture, settings, evaluator_dir, device, cfg['evaluator_epochs'])
+        print(f'Evaluator official test accuracy: {metadata["test_accuracy"]:.4f}', flush=True)
+        subset = balanced_test_subset(test, cfg['eval_samples'], classes, 1729)
+        images = torch.cat([x for x, _ in make_loader(subset, cfg['batch_size'])])
+        real_features, _ = extract(classifier, images, cfg['batch_size'], device)
+        np.savez_compressed(root / 'reference.npz', features=real_features, test_indices=subset.indices)
+        # Disjoint real-vs-real calibration of the sample-size-dependent distances.
+        from torch.utils.data import Subset
+        remaining = np.setdiff1d(np.arange(len(test)), subset.indices)
+        rng = np.random.default_rng(2718)
+        baseline_idx = rng.choice(remaining, min(len(images), len(remaining)), replace=False)
+        baseline_images = torch.cat([x for x, _ in make_loader(Subset(test, baseline_idx.tolist()), cfg['batch_size'])])
+        baseline_features, _ = extract(classifier, baseline_images, cfg['batch_size'], device)
+        scale = np.sqrt(np.mean(real_features**2)) + 1e-12
+        calibration = distribution_metrics(real_features / scale, baseline_features / scale, repeats=cfg['metric_repeats'])
+        (root / 'real_vs_real.json').write_text(json.dumps(calibration, indent=2) + '\n')
+        for seed in cfg['seeds']:
+            for method in methods:
+                directory = root / f'seed_{seed}' / method
+                checkpoint = load_checkpoint(directory / 'last.pt', device)
+                if checkpoint['epoch'] != cfg['epochs']:
+                    raise ValueError(f'{method} seed={seed}: incomplete training; resume training first')
+                model = build_model(method, checkpoint['architecture']).to(device)
+                model.load_state_dict(checkpoint['state_dict'])
+                steps = cfg['flow_steps'] if method == 'flow' else cfg['diffusion_steps'] if method == 'diffusion' else 1
+                result = evaluate(model, method, classifier, images, real_features, directory, classes,
+                                  cfg['batch_size'], device, sample_seed=10000 + seed, steps=steps, repeats=cfg['metric_repeats'])
+                result['training_seed'] = seed
+                result['training_seconds'] = checkpoint['training_seconds']
+                result['epochs'] = checkpoint['epoch']
+                (directory / 'metrics.json').write_text(json.dumps(result, indent=2) + '\n')
+        write_report(root)
+
+
+def main():
+    from filelock import FileLock
+    args, cfg = parse_args()
+    root = Path(args.output) / cfg['dataset']
+    root.mkdir(parents=True, exist_ok=True)
+    # Concurrent invocations cannot mutate the same experiment.
+    with FileLock(str(root / '.experiment.lock')):
+        run(args, cfg)
+
+
+if __name__ == '__main__':
+    main()
