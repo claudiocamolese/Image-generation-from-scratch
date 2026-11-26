@@ -117,7 +117,7 @@ def fit(method, architecture, train_data, val_data, run_dir, settings, device='c
                         val_n += len(x)
                 row['val_loss'] = val_total / val_n
         if device.startswith('cuda'):
-            torch.cuda.synchronize()
+            torch.cuda.synchronize(device)
         elapsed += time.perf_counter() - begin
         row['training_seconds'] = elapsed
         history.append(row)

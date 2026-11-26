@@ -33,6 +33,15 @@ python benchmark.py --config config.yaml --output runs/reference --resume
 
 Il comando esegue i dataset in sequenza per contenere memoria e carico della macchina. È possibile eseguire dataset diversi in processi indipendenti; un lock impedisce scritture contemporanee sullo stesso esperimento/dataset. Per usare al massimo due dataset contemporaneamente aggiungere `--jobs 2` a `benchmark.py`; aumentare il parallelismo richiede più RAM. Per confrontare i tempi, rivalutare infine i tre dataset in sequenza, senza altri training attivi: `python benchmark.py --command evaluate --config configs/cpu.yaml --output runs/cpu`. `--device auto` usa CUDA quando presente, altrimenti CPU; `--threads 2` limita il parallelismo CPU. La configurazione estesa richiede sensibilmente più tempo e non implica automaticamente convergenza. Non usare lo stesso `--output` per configurazioni diverse.
 
+Esperimento su due GPU distinte, con l’intero training set e cache in RAM:
+
+```bash
+python benchmark.py --jobs 2 --devices cuda:0 cuda:1 --datasets cifar10 mnist fashion \
+  --config configs/gpu.yaml --output runs/gpu --cache-data --resume
+```
+
+La configurazione GPU usa larghezza 32, latente 64, 1.000 timestep di diffusione e 100 valutazioni della U-Net per entrambi i sampler iterativi.
+
 Un singolo dataset o metodo:
 
 ```bash

@@ -96,7 +96,7 @@ def balanced_test_subset(test, count, classes, seed, exclude=None):
 
 def synchronize(device):
     if device.startswith('cuda'):
-        torch.cuda.synchronize()
+        torch.cuda.synchronize(device)
 
 
 @torch.inference_mode()
