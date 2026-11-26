@@ -38,6 +38,8 @@ def export(source, destination):
         writer = csv.DictWriter(f, list(combined[0]))
         writer.writeheader()
         writer.writerows(combined)
+    if (source / 'runtime_notes.json').exists():
+        shutil.copy2(source / 'runtime_notes.json', destination / 'runtime_notes.json')
     (destination / 'checkpoint_hashes.json').write_text(json.dumps(manifest, indent=2) + '\n')
     lines = ['# Risultati del confronto', '', 'Ogni dataset ha un valutatore diverso: non confrontare le distanze tra dataset.', '',
              '| Dataset | Report | Grafico |', '|---|---|---|']

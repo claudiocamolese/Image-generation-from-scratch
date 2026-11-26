@@ -31,7 +31,7 @@ Configurazione estesa: intero split di training, 30 epoche, 3 seed, 2.000 immagi
 python benchmark.py --config config.yaml --output runs/reference --resume
 ```
 
-Il comando esegue i dataset in sequenza per contenere memoria e carico della macchina. È possibile eseguire dataset diversi in processi indipendenti; un lock impedisce scritture contemporanee sullo stesso esperimento/dataset. Per confrontare i tempi, rivalutare infine i tre dataset in sequenza, senza altri training attivi. `--device auto` usa CUDA quando presente, altrimenti CPU; `--threads 2` limita il parallelismo CPU. La configurazione estesa richiede sensibilmente più tempo e non implica automaticamente convergenza. Non usare lo stesso `--output` per configurazioni diverse.
+Il comando esegue i dataset in sequenza per contenere memoria e carico della macchina. È possibile eseguire dataset diversi in processi indipendenti; un lock impedisce scritture contemporanee sullo stesso esperimento/dataset. Per usare al massimo due dataset contemporaneamente aggiungere `--jobs 2` a `benchmark.py`; aumentare il parallelismo richiede più RAM. Per confrontare i tempi, rivalutare infine i tre dataset in sequenza, senza altri training attivi: `python benchmark.py --command evaluate --config configs/cpu.yaml --output runs/cpu`. `--device auto` usa CUDA quando presente, altrimenti CPU; `--threads 2` limita il parallelismo CPU. La configurazione estesa richiede sensibilmente più tempo e non implica automaticamente convergenza. Non usare lo stesso `--output` per configurazioni diverse.
 
 Un singolo dataset o metodo:
 
