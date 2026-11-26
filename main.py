@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import yaml
-from dataset import SPECS, load_datasets, make_loader
+from dataset import SPECS, load_datasets, make_loader, cache_dataset
 from evaluation import Classifier, balanced_test_subset, evaluate, extract, train_evaluator
 from metrics import distribution_metrics
 from models.generative import MODELS, build_model
@@ -88,12 +88,15 @@ def run(args, cfg):
         write_report(root)
         return
     train, val, test = load_datasets(cfg['dataset'], args.data_root, cfg['split_seed'], cfg['train_limit'], cfg['val_limit'])
+    cached = 0 < cfg['train_limit'] <= 12000 and 0 < cfg['val_limit'] <= 2000
+    if cached:
+        train, val = cache_dataset(train), cache_dataset(val)
     channels, size, classes = SPECS[cfg['dataset']]
     architecture = dict(channels=channels, size=size, classes=classes, width=cfg['width'], latent=cfg['latent'], timesteps=cfg['timesteps'])
     settings = {k: cfg[k] for k in ['epochs', 'batch_size', 'lr', 'split_seed', 'train_limit', 'val_limit']}
     settings['dataset'] = cfg['dataset']
     provenance = {'python': platform.python_version(), 'torch': torch.__version__, 'device': device,
-                  'platform': platform.platform(), 'threads': args.threads,
+                  'platform': platform.platform(), 'threads': args.threads, 'cached_transformed_data': cached,
                   'train_images': len(train), 'val_images': len(val), 'test_images': len(test),
                   'git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
                   'git_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()),

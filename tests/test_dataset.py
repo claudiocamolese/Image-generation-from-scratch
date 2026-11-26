@@ -32,3 +32,12 @@ def test_subset_limits_do_not_change_split(monkeypatch):
     limited, vlimited, _ = dataset.load_datasets('cifar100', train_limit=12, val_limit=6)
     assert limited.dataset.indices == full.indices
     assert len(limited) == 12 and len(vlimited) == 6
+
+
+def test_materialized_data_preserves_samples_exactly():
+    from torch.utils.data import TensorDataset
+    original = TensorDataset(torch.linspace(-1, 1, 15 * 28 * 28).view(15, 1, 28, 28), torch.arange(15) % 10)
+    cached = dataset.cache_dataset(original)
+    for i in range(len(original)):
+        assert torch.equal(original[i][0], cached[i][0])
+        assert torch.equal(original[i][1], cached[i][1])

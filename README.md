@@ -53,7 +53,7 @@ python sample.py --checkpoint runs/cpu/mnist/seed_42/vae/last.pt \
 
 ## Protocollo sperimentale
 
-- Split deterministico 80/20 del training set ufficiale, con `split_seed=42`; test ufficiale separato. I limiti CPU selezionano un sottoinsieme dello split già mescolato. Ogni metodo vede gli stessi esempi e lo stesso numero di epoche/batch; seed del training indipendenti.
+- Split deterministico 80/20 del training set ufficiale, con `split_seed=42`; test ufficiale separato. I limiti CPU selezionano un sottoinsieme dello split già mescolato. I sottoinsiemi limitati a 12.000/2.000 esempi vengono materializzati in RAM, preservando esattamente immagini, etichette e ordine, per evitare conversioni PIL a ogni epoca. Ogni metodo vede gli stessi esempi e lo stesso numero di epoche/batch; seed del training indipendenti.
 - Dati in `[-1,1]`, risoluzione originale: 1×28×28 per MNIST/Fashion e 3×32×32 per CIFAR-10. Tutti i modelli sono condizionati sulla classe.
 - Stesso Adam learning rate, budget in epoche e larghezza di base; non viene affermata parità del numero di parametri o dei FLOP. Il CSV riporta parametri e tempi. Diffusione e flow condividono esattamente la stessa U-Net.
 - Ultimo checkpoint per tutte le famiglie: nessuna selezione sul test. Loss di validation diagnostica per VAE, diffusione e flow. Le loss delle quattro famiglie non sono confrontabili numericamente.

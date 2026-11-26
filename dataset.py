@@ -1,6 +1,6 @@
 """Reproducible, disjoint training/validation and official test splits."""
 import torch
-from torch.utils.data import DataLoader, Subset, random_split
+from torch.utils.data import DataLoader, Subset, TensorDataset, random_split
 from torchvision import datasets, transforms
 
 SPECS = {'mnist': (1, 28, 10), 'fashion': (1, 28, 10), 'cifar10': (3, 32, 10), 'cifar100': (3, 32, 100)}
@@ -37,3 +37,9 @@ class MyDataloader:
 
     def get_dataloader(self):
         return tuple(make_loader(d, 64, i == 0, self.seed) for i, d in enumerate(self.datasets))
+
+
+def cache_dataset(data):
+    """Materialize exactly the existing transformed samples, without resampling."""
+    batches = list(make_loader(data, batch_size=512))
+    return TensorDataset(torch.cat([x for x, _ in batches]), torch.cat([y for _, y in batches]))
