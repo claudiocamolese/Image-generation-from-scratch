@@ -131,11 +131,8 @@ def run(args, cfg):
         real_features, _ = extract(classifier, images, cfg['batch_size'], device)
         np.savez_compressed(root / 'reference.npz', features=real_features, test_indices=subset.indices)
         # Disjoint real-vs-real calibration of the sample-size-dependent distances.
-        from torch.utils.data import Subset
-        remaining = np.setdiff1d(np.arange(len(test)), subset.indices)
-        rng = np.random.default_rng(2718)
-        baseline_idx = rng.choice(remaining, min(len(images), len(remaining)), replace=False)
-        baseline_images = torch.cat([x for x, _ in make_loader(Subset(test, baseline_idx.tolist()), cfg['batch_size'])])
+        baseline = balanced_test_subset(test, cfg['eval_samples'], classes, 2718, exclude=subset.indices)
+        baseline_images = torch.cat([x for x, _ in make_loader(baseline, cfg['batch_size'])])
         baseline_features, _ = extract(classifier, baseline_images, cfg['batch_size'], device)
         scale = np.sqrt(np.mean(real_features**2)) + 1e-12
         calibration = distribution_metrics(real_features / scale, baseline_features / scale, repeats=cfg['metric_repeats'])

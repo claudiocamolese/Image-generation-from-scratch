@@ -76,7 +76,7 @@ python sample.py --checkpoint runs/cpu/mnist/seed_42/vae/last.pt \
 
 `metrics.py` implementa direttamente:
 
-- **Feature Fréchet distance (FD)**: distanza tra media/covarianza delle feature reali e generate; più bassa è meglio. Include intervallo bootstrap al 95% sui campioni. Ha bias a campione finito: è riportata anche una calibrazione su due insiemi reali disgiunti.
+- **Feature Fréchet distance (FD)**: distanza tra media/covarianza delle feature reali e generate; più bassa è meglio. Include intervallo bootstrap al 95% sui campioni. Ha bias a campione finito: è riportata anche una calibrazione su due insiemi reali disgiunti, entrambi bilanciati per classe e della stessa dimensione. `eval_samples` deve consentire entrambi gli insiemi nel test ufficiale.
 - **Polynomial MMD**: stimatore unbiased del kernel cubico `(x·y/d+1)^3`, con media e dispersione su sottoinsiemi casuali. Può essere negativo a campione finito: non viene troncato. La dispersione su sottoinsiemi sovrapposti non rappresenta l'incertezza tra training.
 - **Precision/recall delle distribuzioni**: manifold k-NN con `k=3` nello stesso spazio di feature, per distinguere qualità e copertura.
 - **Accuratezza condizionale e per classe**, numero di classi previste presenti, throughput dopo warmup, numero di valutazioni della rete e tempo di training.

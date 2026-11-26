@@ -41,3 +41,13 @@ def test_materialized_data_preserves_samples_exactly():
     for i in range(len(original)):
         assert torch.equal(original[i][0], cached[i][0])
         assert torch.equal(original[i][1], cached[i][1])
+
+
+def test_balanced_real_calibration_uses_disjoint_class_matched_sets():
+    from evaluation import balanced_test_subset
+    data = FakeDataset('', False, True, None)
+    a = balanced_test_subset(data, 10, 10, seed=1)
+    b = balanced_test_subset(data, 10, 10, seed=2, exclude=a.indices)
+    assert set(a.indices).isdisjoint(b.indices)
+    assert torch.bincount(data.targets[a.indices]).tolist() == [1] * 10
+    assert torch.bincount(data.targets[b.indices]).tolist() == [1] * 10

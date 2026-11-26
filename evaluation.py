@@ -77,13 +77,16 @@ def extract(model, images, batch_size, device):
     return torch.cat(features).numpy(), torch.cat(predictions).numpy()
 
 
-def balanced_test_subset(test, count, classes, seed):
+def balanced_test_subset(test, count, classes, seed, exclude=None):
     # One shared, class-balanced official-test reference for all methods.
     rng = np.random.default_rng(seed)
     targets = np.asarray(test.targets)
+    available = np.ones(len(test), dtype=bool)
+    if exclude is not None:
+        available[np.asarray(exclude, dtype=int)] = False
     indices = []
     for cls in range(classes):
-        pool = np.flatnonzero(targets == cls)
+        pool = np.flatnonzero((targets == cls) & available)
         n = count // classes + int(cls < count % classes)
         if n > len(pool):
             raise ValueError(f'Not enough real test images in class {cls}')
