@@ -66,7 +66,7 @@ python sample.py --checkpoint runs/cpu/mnist/seed_42/vae/last.pt \
 | Metodo | Training | Campionamento |
 |---|---|---|
 | GAN condizionale | Loss logistica non saturante, un update D e uno G per batch | Un decoder da rumore normale e classe |
-| VAE condizionale | ELBO: likelihood gaussiana a varianza 1 e KL analitica; reparametrizzazione | Decoder da prior normale e classe |
+| VAE condizionale | ELBO: likelihood gaussiana a varianza 1 (costante additiva omessa) e KL analitica; reparametrizzazione | Decoder da prior normale e classe |
 | Diffusione | DDPM, schedule coseno, regressione del rumore epsilon a timestep uniforme | DDIM deterministico, eta=0, 50 valutazioni della rete |
 | Flow matching | Percorso lineare `x_t=(1-t)z+t*x`, regressione di velocità `x-z` | Heun, 25 passi e 50 valutazioni della rete |
 

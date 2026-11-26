@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -95,8 +96,13 @@ def run(args, cfg):
     architecture = dict(channels=channels, size=size, classes=classes, width=cfg['width'], latent=cfg['latent'], timesteps=cfg['timesteps'])
     settings = {k: cfg[k] for k in ['epochs', 'batch_size', 'lr', 'split_seed', 'train_limit', 'val_limit']}
     settings['dataset'] = cfg['dataset']
+    cpu_name = platform.processor() or platform.machine()
+    if Path('/proc/cpuinfo').exists():
+        cpu_name = next((line.split(':', 1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name')), cpu_name)
     provenance = {'python': platform.python_version(), 'torch': torch.__version__, 'device': device,
                   'platform': platform.platform(), 'threads': args.threads, 'cached_transformed_data': cached,
+                  'cpu_name': cpu_name, 'logical_cpu_count': os.cpu_count(),
+                  'device_name': torch.cuda.get_device_name(torch.device(device)) if device.startswith('cuda') else cpu_name,
                   'train_images': len(train), 'val_images': len(val), 'test_images': len(test),
                   'git_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
                   'git_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()),

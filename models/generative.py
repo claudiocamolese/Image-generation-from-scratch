@@ -38,7 +38,7 @@ class VAE(nn.Module):
         logvar = logvar.clamp(-20, 10)
         z = mu + torch.exp(.5 * logvar) * torch.randn_like(mu)
         reconstruction = self.decoder(z, y)
-        # Gaussian likelihood of fixed variance 1 in [-1,1]; nats/image.
+        # Gaussian NLL with fixed variance 1, in nats/image, omitting D/2*log(2*pi).
         recon = .5 * (reconstruction - x).square().flatten(1).sum(1).mean()
         kl = -.5 * (1 + logvar - mu.square() - logvar.exp()).sum(1).mean()
         return recon + kl, {'reconstruction_nats': recon.detach(), 'kl_nats': kl.detach()}
