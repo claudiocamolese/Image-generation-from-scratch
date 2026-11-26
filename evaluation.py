@@ -123,7 +123,9 @@ def evaluate(model, method, classifier, real_images, reference_features, directo
     # Feature scaling fitted ONLY on the shared test reference, identically for all models.
     scale = np.sqrt(np.mean(reference_features**2)) + 1e-12
     result = distribution_metrics(reference_features / scale, fake_features / scale, sample_seed, repeats)
-    result.update({'method': method, 'samples': n, 'sample_seed': sample_seed,
+    confusion = np.bincount(labels.numpy() * classes + pred, minlength=classes * classes).reshape(classes, classes)
+    result.update({'conditional_confusion_matrix': confusion.tolist(), 'predicted_class_counts': confusion.sum(0).tolist(),
+                   'method': method, 'samples': n, 'sample_seed': sample_seed,
                    'conditional_accuracy': float((pred == labels.numpy()).mean()),
                    'per_class_accuracy': {str(c): float((pred[labels.numpy() == c] == c).mean()) for c in range(classes)},
                    'predicted_classes_covered': int(len(np.unique(pred))),
@@ -137,7 +139,7 @@ def evaluate(model, method, classifier, real_images, reference_features, directo
     # Rows = classes, columns = different noise draws. Fixed [-1,1] scaling.
     grid_indices = torch.cat([torch.where(labels == c)[0][:8] for c in range(classes)])
     save_image(samples[grid_indices] * .5 + .5, directory / 'samples.png', nrow=8)
-    np.savez_compressed(directory / 'generated.npz', images=samples.numpy(), labels=labels.numpy(), features=fake_features)
+    np.savez_compressed(directory / 'generated.npz', images=samples.numpy(), labels=labels.numpy(), predicted_labels=pred, features=fake_features)
     (directory / 'metrics.json').write_text(json.dumps(result, indent=2) + '\n')
     print(f'evaluation {method}: FD={result["feature_fd"]:.3f} conditional_accuracy={result["conditional_accuracy"]:.3f}', flush=True)
     return result

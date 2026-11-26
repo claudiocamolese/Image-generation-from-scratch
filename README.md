@@ -79,7 +79,7 @@ python sample.py --checkpoint runs/cpu/mnist/seed_42/vae/last.pt \
 - **Feature Fréchet distance (FD)**: distanza tra media/covarianza delle feature reali e generate; più bassa è meglio. Include intervallo bootstrap al 95% sui campioni. Ha bias a campione finito: è riportata anche una calibrazione su due insiemi reali disgiunti, entrambi bilanciati per classe e della stessa dimensione. `eval_samples` deve consentire entrambi gli insiemi nel test ufficiale.
 - **Polynomial MMD**: stimatore unbiased del kernel cubico `(x·y/d+1)^3`, con media e dispersione su sottoinsiemi casuali. Può essere negativo a campione finito: non viene troncato. La dispersione su sottoinsiemi sovrapposti non rappresenta l'incertezza tra training.
 - **Precision/recall delle distribuzioni**: manifold k-NN con `k=3` nello stesso spazio di feature, per distinguere qualità e copertura.
-- **Accuratezza condizionale e per classe**, numero di classi previste presenti, throughput dopo warmup, numero di valutazioni della rete e tempo di training.
+- **Accuratezza condizionale e per classe**, matrice di confusione fra classe richiesta e prevista, distribuzione delle classi previste, numero di classi previste presenti, throughput dopo warmup, numero di valutazioni della rete e tempo di training.
 
 Le feature sono le 64 attivazioni del classificatore di dominio, scalate con la RMS comune del riferimento reale. **Questi valori non sono FID/KID Inception**, non sono confrontabili con punteggi pubblicati in quello spazio e vanno confrontati solo all'interno dello stesso dataset/esperimento. Un classificatore debole rende debole anche il giudizio: controllare sempre la sua accuratezza e le griglie, soprattutto su CIFAR-10.
 
