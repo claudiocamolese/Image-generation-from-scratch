@@ -4,6 +4,8 @@ Confronto riproducibile di **GAN, VAE, diffusione e flow matching** su **MNIST, 
 
 Le reti, gli obiettivi e i sampler sono implementati usando soltanto primitive PyTorch: nessun modello generativo preaddestrato, Diffusers, solver ODE esterno o libreria di metriche. Torchvision serve per dataset e salvataggio immagini. Il classificatore di valutazione è anch'esso addestrato da zero.
 
+[Risultati del confronto CPU completato](results/cpu/README.md): 36 training indipendenti, 15 epoche su 12.000 immagini per dataset. Questo budget produce ancora artefatti evidenti su CIFAR-10; il relativo valutatore ha accuratezza 51,07%. Il confronto esteso con intero training set usa `configs/gpu.yaml`.
+
 ## Installazione
 
 Python 3.10+ e Git LFS per i checkpoint storici. Per CPU:
@@ -66,7 +68,7 @@ python sample.py --checkpoint runs/cpu/mnist/seed_42/vae/last.pt \
 - Dati in `[-1,1]`, risoluzione originale: 1×28×28 per MNIST/Fashion e 3×32×32 per CIFAR-10. Tutti i modelli sono condizionati sulla classe.
 - Stesso Adam learning rate, budget in epoche e larghezza di base; non viene affermata parità del numero di parametri o dei FLOP. Il CSV riporta parametri e tempi. Diffusione e flow condividono esattamente la stessa U-Net.
 - Ultimo checkpoint per tutte le famiglie: nessuna selezione sul test. Loss di validation diagnostica per VAE, diffusione e flow. Le loss delle quattro famiglie non sono confrontabili numericamente.
-- Un classificatore per dataset, stesso per tutti i metodi e seed, viene addestrato sul solo training e scelto per accuratezza sulla validation. Viene poi congelato; la sua accuratezza sul test è dichiarata nel report. La variabilità del classificatore non è inclusa nelle deviazioni standard tra training generativi.
+- Un classificatore per dataset, stesso per tutti i metodi e seed, usa Adam con learning rate `1e-3` e seed `31415`, viene addestrato sul solo training e scelto per accuratezza sulla validation. Viene poi congelato; la sua accuratezza sul test è dichiarata nel report. La variabilità del classificatore non è inclusa nelle deviazioni standard tra training generativi.
 - Riferimento di test bilanciato per classe, identico per tutti i modelli; generazioni bilanciate allo stesso modo e con seed salvato. I campioni usati per le metriche vengono conservati integralmente, senza selezione manuale. La griglia mostra i primi 8 campioni per classe.
 - Il test non viene usato per ottimizzare iperparametri. Un confronto serio di configurazioni ottimizzate richiede un budget di ricerca separato, comune ai quattro metodi.
 

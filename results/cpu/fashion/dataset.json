@@ -1,0 +1,24 @@
+{
+  "name": "fashion",
+  "class_names": [
+    "T-shirt/top",
+    "Trouser",
+    "Pullover",
+    "Dress",
+    "Coat",
+    "Sandal",
+    "Shirt",
+    "Sneaker",
+    "Bag",
+    "Ankle boot"
+  ],
+  "shape": [
+    1,
+    28,
+    28
+  ],
+  "train_images": 12000,
+  "validation_images": 2000,
+  "test_images": 10000,
+  "split_seed": 42
+}

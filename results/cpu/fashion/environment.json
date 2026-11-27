@@ -1,0 +1,30 @@
+{
+  "python": "3.14.7",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "threads": 2,
+  "cached_transformed_data": true,
+  "cpu_name": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+  "logical_cpu_count": 8,
+  "device_name": "Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz",
+  "train_images": 12000,
+  "val_images": 2000,
+  "test_images": 10000,
+  "git_commit": "7cbe0e2642ed3daaaa08659d805c657c501a39bc",
+  "git_dirty": false,
+  "command": [
+    "/home/claudiocamolese/Desktop/generative-AI/main.py",
+    "benchmark",
+    "--dataset",
+    "fashion",
+    "--config",
+    "configs/cpu.yaml",
+    "--output",
+    "runs/cpu",
+    "--resume",
+    "--threads",
+    "2"
+  ],
+  "checkpoint_selection": "last epoch for every method; equal data exposure"
+}

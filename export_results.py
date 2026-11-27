@@ -59,7 +59,7 @@ def export(source, destination, include_weights=False):
     if not combined:
         raise ValueError('No completed results to export')
     with (destination / 'comparison_all.csv').open('w', newline='') as f:
-        writer = csv.DictWriter(f, list(combined[0]))
+        writer = csv.DictWriter(f, list(combined[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(combined)
     if (source / 'runtime_notes.json').exists():

@@ -1,0 +1,27 @@
+{
+  "python": "3.14.7",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "threads": 2,
+  "cached_transformed_data": true,
+  "train_images": 12000,
+  "val_images": 2000,
+  "test_images": 10000,
+  "git_commit": "6e8b62f50226f9a2fc88b38d01fd845458afc984",
+  "git_dirty": false,
+  "command": [
+    "/home/claudiocamolese/Desktop/generative-AI/main.py",
+    "benchmark",
+    "--dataset",
+    "mnist",
+    "--config",
+    "configs/cpu.yaml",
+    "--output",
+    "runs/cpu",
+    "--resume",
+    "--threads",
+    "2"
+  ],
+  "checkpoint_selection": "last epoch for every method; equal data exposure"
+}

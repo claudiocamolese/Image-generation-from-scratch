@@ -14,7 +14,7 @@ def write_report(root):
                'feature_precision', 'feature_recall', 'images_per_second', 'training_seconds', 'parameters',
                'network_evaluations_per_image']
     with (root / 'comparison.csv').open('w', newline='') as f:
-        writer = csv.DictWriter(f, columns + ['polynomial_mmd_mean', 'polynomial_mmd_std_subsets'], extrasaction='ignore')
+        writer = csv.DictWriter(f, columns + ['polynomial_mmd_mean', 'polynomial_mmd_std_subsets'], extrasaction='ignore', lineterminator='\n')
         writer.writeheader()
         writer.writerows({**row, 'polynomial_mmd_mean': row['feature_polynomial_mmd']['mean'],
                          'polynomial_mmd_std_subsets': row['feature_polynomial_mmd']['std']} for row in rows)
@@ -55,7 +55,8 @@ def write_report(root):
               '## Interpretazione e limiti', '',
               'Le distanze sono calcolate nelle 64 feature di un classificatore addestrato da zero sul solo train, scelto sulla validation e poi congelato. '
               'Non sono FID/KID Inception e non vanno confrontate con valori pubblicati in quello spazio. '
-              'La scala comune delle feature è la RMS del riferimento reale di test.', '',
+              'La scala comune delle feature è la RMS del riferimento reale di test. '
+              'La capacità di rilevare difetti semantici dipende dal classificatore: leggere i punteggi insieme alla sua accuratezza e alle griglie.', '',
               'FD misura differenze tra media/covarianza; polynomial MMD usa lo stimatore unbiased con kernel cubico. '
               'Valori MMD negativi sono possibili a campione finito. Precision/recall usano manifold k-NN (k=3): qualità e copertura, nello stesso spazio di feature.', '',
               'Le barre ± sono deviazioni standard tra training indipendenti, quando presenti. '
@@ -72,7 +73,7 @@ def write_report(root):
         lines += ['Righe delle griglie dall’alto: ' + ', '.join(f'{i}: {name}' for i, name in enumerate(names)) + '.', '']
     for row in rows:
         lines += [f'### {row["method"]}, seed {row["training_seed"]}', '', f'![campioni](seed_{row["training_seed"]}/{row["method"]}/samples.png)', '']
-    (root / 'REPORT.md').write_text('\n'.join(lines) + '\n')
+    (root / 'REPORT.md').write_text('\n'.join(lines).rstrip() + '\n')
     plot_results(root, summary)
     print(f'Report: {root / "REPORT.md"}', flush=True)
 
