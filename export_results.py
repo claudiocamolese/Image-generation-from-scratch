@@ -83,7 +83,7 @@ def export(source, destination, include_weights=False):
         writer = csv.DictWriter(f, list(combined[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(combined)
-    for name in ["runtime_notes.json", "requirements-gpu-lock.txt", "hardware.csv"]:
+    for name in ["requirements-gpu-lock.txt", "hardware.csv"]:
         if (source / name).exists():
             shutil.copy2(source / name, destination / name)
     (destination / "checkpoint_hashes.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -92,26 +92,26 @@ def export(source, destination, include_weights=False):
             json.dumps(inference_manifest, indent=2) + "\n"
         )
     lines = [
-        "# Risultati del confronto",
+        "# Comparison results",
         "",
-        "Ogni dataset ha un valutatore diverso: non confrontare le distanze tra dataset.",
+        "Each dataset has its own evaluator: do not compare feature distances across datasets.",
         "",
-        "| Dataset | Report | Grafico |",
+        "| Dataset | Report | Chart |",
         "|---|---|---|",
     ]
     for dataset in dict.fromkeys(row["dataset"] for row in combined):
         lines.append(
-            f"| {dataset} | [Report]({dataset}/REPORT.md) | [Grafico]({dataset}/comparison.png) |"
+            f"| {dataset} | [Report]({dataset}/REPORT.md) | [Chart]({dataset}/comparison.png) |"
         )
     lines += [
         "",
-        "## Accuratezza rispetto alla classe richiesta",
+        "## Conditional generation accuracy",
         "",
-        "Percentuali: media ± deviazione standard tra training indipendenti. "
-        "La colonna del valutatore riporta la sua accuratezza sulle immagini reali di test; "
-        "la valutazione delle immagini generate dipende da questo classificatore.",
+        "Percentages: mean ± standard deviation across independent training runs. "
+        "The evaluator column reports accuracy on real test images; "
+        "generated-image evaluation depends on this classifier.",
         "",
-        "| Dataset | Valutatore | GAN | VAE | Diffusione | Flow matching |",
+        "| Dataset | Evaluator | GAN | VAE | Diffusion | Flow matching |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for dataset, evaluator_accuracy, summary in overview:
@@ -125,21 +125,23 @@ def export(source, destination, include_weights=False):
         lines.append("| " + " | ".join(cells) + " |")
     lines += [
         "",
-        "[Tutti i risultati per training in CSV](comparison_all.csv). "
-        "Qualità delle distribuzioni, diversità, tempi e limiti sono nei report dei singoli dataset.",
+        "[All per-run results as CSV](comparison_all.csv). "
+        "Distribution quality, diversity, timings and limitations are detailed in the dataset reports.",
         "",
     ]
     lines += [
         "",
-        "Checkpoint completi e immagini generate: nella directory locale di origine. "
-        "Gli hash SHA-256 in checkpoint_hashes.json identificano i pesi usati.",
+        "Full training checkpoints and generated images remain in the original local run directory. "
+        "SHA-256 hashes in checkpoint_hashes.json identify the checkpoints used.",
         "",
     ]
-    if include_weights:
-        example = sorted(destination.glob("*/seed_*/vae/model.pth"))[0]
+    weights = sorted(destination.glob("*/seed_*/vae/model.pth"))
+    if weights:
+        preferred = destination / "mnist/seed_42/vae/model.pth"
+        example = preferred if preferred.exists() else weights[0]
         lines += [
-            "Pesi di inferenza inclusi come `model.pth` (generativi) e `classifier.pth` (valutatore), tracciati con Git LFS. "
-            "Optimizer e RNG rimangono nei checkpoint completi locali.",
+            "Inference weights are included as `model.pth` (generative models) and `classifier.pth` (evaluators), tracked with Git LFS. "
+            "Optimizer and RNG states remain in the full local training checkpoints.",
             "",
             "```bash",
             "git lfs pull",
@@ -154,8 +156,8 @@ def export(source, destination, include_weights=False):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--source", default="runs/cpu")
-    p.add_argument("--destination", default="results/cpu")
+    p.add_argument("--source", default="runs/gpu")
+    p.add_argument("--destination", default="results/gpu")
     p.add_argument(
         "--include-weights",
         action="store_true",

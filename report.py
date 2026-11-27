@@ -72,15 +72,15 @@ def write_report(root):
         return text
 
     lines = [
-        f"# Confronto generativo: {cfg['dataset']}",
+        f"# Generative comparison: {cfg['dataset']}",
         "",
-        f"{cfg['epochs']} epoche per metodo, batch {cfg['batch_size']}, seed {cfg['seeds']}.",
-        f"Immagini di training: {cfg['train_limit'] or 'intero split 80%'}; {cfg['eval_samples']} campioni per modello.",
+        f"{cfg['epochs']} epochs per method, batch size {cfg['batch_size']}, seed {cfg['seeds']}.",
+        f"Training images: {cfg['train_limit'] or 'full 80% training split'}; {cfg['eval_samples']} samples per model.",
         "",
-        f"Accuratezza del valutatore sul test ufficiale: {evaluator['test_accuracy']:.2%}.",
-        f"Calibrazione real-vs-real: feature FD = {calibration['feature_fd']:.3f}.",
+        f"Evaluator accuracy on the official test set: {evaluator['test_accuracy']:.2%}.",
+        f"Real-vs-real calibration: feature FD = {calibration['feature_fd']:.3f}.",
         "",
-        "| Metodo | Seed | Feature FD ↓ | Polynomial MMD ↓ | Acc. cond. % ↑ | Precision ↑ | Recall ↑ | img/s ↑ |",
+        "| Method | Seeds | Feature FD ↓ | Polynomial MMD ↓ | Conditional acc. % ↑ | Precision ↑ | Recall ↑ | img/s ↑ |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in summary:
@@ -97,39 +97,39 @@ def write_report(root):
         lines.append("| " + " | ".join(vals) + " |")
     lines += [
         "",
-        "![Confronto qualità e costo](comparison.png)",
+        "![Quality and generation cost](comparison.png)",
         "",
-        "![Precision e recall nello spazio di feature](quality_diversity.png)",
+        "![Feature-space precision and recall](quality_diversity.png)",
         "",
-        "## Interpretazione e limiti",
+        "## Interpretation and limitations",
         "",
-        "Le distanze sono calcolate nelle 64 feature di un classificatore addestrato da zero sul solo train, scelto sulla validation e poi congelato. "
-        "Non sono FID/KID Inception e non vanno confrontate con valori pubblicati in quello spazio. "
-        "La scala comune delle feature è la RMS del riferimento reale di test. "
-        "La capacità di rilevare difetti semantici dipende dal classificatore: leggere i punteggi insieme alla sua accuratezza e alle griglie.",
+        "Distances use 64 features from a classifier trained from scratch on the training split, selected on validation and then frozen. "
+        "These are not Inception FID/KID scores and cannot be compared with published scores in that feature space. "
+        "All methods share the RMS feature scale of the real test reference. "
+        "Sensitivity to semantic errors depends on the classifier: interpret scores alongside its accuracy and the sample grids.",
         "",
-        "FD misura differenze tra media/covarianza; polynomial MMD usa lo stimatore unbiased con kernel cubico. "
-        "Valori MMD negativi sono possibili a campione finito. Precision/recall usano manifold k-NN (k=3): qualità e copertura, nello stesso spazio di feature.",
+        "FD measures differences in means and covariances; polynomial MMD uses the unbiased cubic-kernel estimator. "
+        "Finite-sample MMD estimates can be negative. Precision/recall use k-NN manifolds (k=3) to assess quality and coverage in the same feature space.",
         "",
-        "Le barre ± sono deviazioni standard tra training indipendenti, quando presenti. "
-        "Gli intervalli bootstrap FD nei metrics.json descrivono il ricampionamento delle immagini, non la variabilità tra training. "
-        "La std MMD deriva da sottoinsiemi sovrapposti e non è un intervallo di confidenza del training.",
+        "The ± values are standard deviations across independent training runs, where available. "
+        "FD bootstrap intervals in metrics.json describe image resampling, not variation across training runs. "
+        "MMD subset standard deviations come from overlapping subsets and are not confidence intervals across training runs.",
         "",
-        "La loss di training non è confrontabile tra famiglie. Non usiamo L1/MSE tra immagini generate e immagini reali non accoppiate. "
-        "I tempi escludono il warmup e includono il trasferimento dei campioni su CPU. "
-        "GAN/VAE richiedono una passata del decoder; diffusione usa DDIM eta=0, flow usa Heun (due valutazioni per passo).",
+        "Training losses cannot be compared across model families. Unpaired real/generated images are not scored with reconstruction L1/MSE. "
+        "Generation timings exclude warmup and include transferring samples to the CPU. "
+        "GAN/VAE use one decoder pass; diffusion uses DDIM with eta=0, and flow uses Heun with two network evaluations per step.",
         "",
-        "Questo budget misura le prestazioni delle implementazioni e degli iperparametri scelti; non stabilisce una superiorità generale delle famiglie. "
-        "Un solo seed o poche epoche costituiscono un pilot, non una conclusione statistica. "
-        "GAN include generatore e discriminatore nel conteggio dei parametri, VAE include encoder e decoder.",
+        "This budget measures the chosen implementations and hyperparameters; it does not establish general superiority of a model family. "
+        "A single seed or a few epochs provide a pilot experiment rather than a statistical conclusion. "
+        "GAN parameter counts include the generator and discriminator; VAE counts include the encoder and decoder.",
         "",
-        "## Campioni",
+        "## Samples",
         "",
     ]
     if (root / "dataset.json").exists():
         names = json.loads((root / "dataset.json").read_text())["class_names"]
         lines += [
-            "Righe delle griglie dall’alto: "
+            "Grid rows, from top to bottom: "
             + ", ".join(f"{i}: {name}" for i, name in enumerate(names))
             + ".",
             "",
@@ -138,7 +138,7 @@ def write_report(root):
         lines += [
             f"### {row['method']}, seed {row['training_seed']}",
             "",
-            f"![campioni](seed_{row['training_seed']}/{row['method']}/samples.png)",
+            f"![samples](seed_{row['training_seed']}/{row['method']}/samples.png)",
             "",
         ]
     (root / "REPORT.md").write_text("\n".join(lines).rstrip() + "\n")

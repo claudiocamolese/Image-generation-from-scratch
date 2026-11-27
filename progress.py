@@ -38,5 +38,5 @@ def progress(source):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", default="runs/cpu")
+    parser.add_argument("--source", default="runs/gpu")
     progress(parser.parse_args().source)

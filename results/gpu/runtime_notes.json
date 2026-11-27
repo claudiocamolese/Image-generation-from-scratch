@@ -1,8 +1,0 @@
-{
-  "training": "Two independent workers on distinct RTX 2080 Ti GPUs; full-data configs/gpu.yaml.",
-  "validation": "27 tests passed on tiche; all four CUDA:1 checkpoint-resume trials matched continuous training bitwise.",
-  "timing": "Sequential evaluation on physical GPU 0; Fashion-MNIST training uses physical GPU 1. A file lock defers final Fashion evaluation until its original process exits.",
-  "precision": "FP32; no pretrained generative or evaluator weights.",
-  "completed": true,
-  "artifact_validation": "All 36 runs checked: 30 epochs, 2000 balanced samples, confusion matrices, frozen evaluator/checkpoint hashes, independently recomputed feature FD."
-}
