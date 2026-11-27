@@ -5,7 +5,4 @@ scipy>=1.11
 Pillow>=10
 PyYAML>=6
 matplotlib>=3.8
-pytest>=8
-# Only for historical architectures / scripts:
-einops>=0.7
-tqdm>=4.66
+filelock>=3.13

@@ -1,5 +1,7 @@
 """Small conditional image networks built only from PyTorch primitives."""
+
 import math
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -13,10 +15,14 @@ class Decoder(nn.Module):
         self.fc = nn.Linear(2 * latent, 4 * width * self.base**2)
         self.net = nn.Sequential(
             nn.ConvTranspose2d(4 * width, 2 * width, 4, 2, 1),
-            nn.GroupNorm(4, 2 * width), nn.SiLU(),
+            nn.GroupNorm(4, 2 * width),
+            nn.SiLU(),
             nn.ConvTranspose2d(2 * width, width, 4, 2, 1),
-            nn.GroupNorm(4, width), nn.SiLU(),
-            nn.Conv2d(width, channels, 3, padding=1), nn.Tanh())
+            nn.GroupNorm(4, width),
+            nn.SiLU(),
+            nn.Conv2d(width, channels, 3, padding=1),
+            nn.Tanh(),
+        )
         self.width = width
 
     def forward(self, z, y):
@@ -28,10 +34,14 @@ class Encoder(nn.Module):
     def __init__(self, channels=1, size=28, classes=10, latent=32, width=16):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Conv2d(channels, width, 4, 2, 1), nn.SiLU(),
-            nn.Conv2d(width, 2 * width, 4, 2, 1), nn.SiLU(), nn.Flatten())
+            nn.Conv2d(channels, width, 4, 2, 1),
+            nn.SiLU(),
+            nn.Conv2d(width, 2 * width, 4, 2, 1),
+            nn.SiLU(),
+            nn.Flatten(),
+        )
         self.embed = nn.Embedding(classes, latent)
-        self.output_dim = 2 * width * (size // 4)**2 + latent
+        self.output_dim = 2 * width * (size // 4) ** 2 + latent
 
     def forward(self, x, y):
         return torch.cat((self.net(x), self.embed(y)), 1)
@@ -54,10 +64,13 @@ class ResidualBlock(nn.Module):
 
 class ConditionalUNet(nn.Module):
     """Shared architecture for the noise and velocity regressors."""
+
     def __init__(self, channels=1, classes=10, width=16):
         super().__init__()
         dim = 4 * width
-        self.register_buffer('frequencies', torch.exp(-math.log(10000) * torch.arange(dim // 2) / (dim // 2 - 1)))
+        self.register_buffer(
+            "frequencies", torch.exp(-math.log(10000) * torch.arange(dim // 2) / (dim // 2 - 1))
+        )
         self.time = nn.Sequential(nn.Linear(dim, dim), nn.SiLU(), nn.Linear(dim, dim))
         self.label = nn.Embedding(classes, dim)
         self.stem = nn.Conv2d(channels, width, 3, padding=1)
@@ -76,6 +89,6 @@ class ConditionalUNet(nn.Module):
         a = self.enc1(self.stem(x), c)
         b = self.enc2(self.down1(a), c)
         h = self.mid(self.down2(b), c)
-        h = self.dec2(torch.cat((F.interpolate(h, size=b.shape[-2:], mode='nearest'), b), 1), c)
-        h = self.dec1(torch.cat((F.interpolate(h, size=a.shape[-2:], mode='nearest'), a), 1), c)
+        h = self.dec2(torch.cat((F.interpolate(h, size=b.shape[-2:], mode="nearest"), b), 1), c)
+        h = self.dec1(torch.cat((F.interpolate(h, size=a.shape[-2:], mode="nearest"), a), 1), c)
         return self.out(F.silu(h))
