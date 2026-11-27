@@ -62,8 +62,9 @@ def export(source, destination, include_weights=False):
         writer = csv.DictWriter(f, list(combined[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(combined)
-    if (source / 'runtime_notes.json').exists():
-        shutil.copy2(source / 'runtime_notes.json', destination / 'runtime_notes.json')
+    for name in ['runtime_notes.json', 'requirements-gpu-lock.txt', 'hardware.csv']:
+        if (source / name).exists():
+            shutil.copy2(source / name, destination / name)
     (destination / 'checkpoint_hashes.json').write_text(json.dumps(manifest, indent=2) + '\n')
     if inference_manifest:
         (destination / 'inference_checkpoint_hashes.json').write_text(json.dumps(inference_manifest, indent=2) + '\n')
