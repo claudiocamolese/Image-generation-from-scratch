@@ -1,0 +1,17 @@
+{
+  "feature_fd": 0.04190930007564475,
+  "feature_fd_bootstrap_ci95": [
+    0.08769399842323278,
+    0.17195927624250817
+  ],
+  "feature_polynomial_mmd": {
+    "mean": -0.005229879114812732,
+    "std": 0.005631169701984125,
+    "subset_quantiles95": [
+      -0.011748917182346963,
+      0.007597556088018412
+    ]
+  },
+  "feature_precision": 0.903,
+  "feature_recall": 0.899
+}

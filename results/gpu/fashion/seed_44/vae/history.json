@@ -1,0 +1,242 @@
+[
+  {
+    "epoch": 1,
+    "loss": 64.39282067871093,
+    "reconstruction_nats": 56.617927978515624,
+    "kl_nats": 7.7748926345507305,
+    "val_loss": 48.57035490926107,
+    "training_seconds": 2.61772358417511
+  },
+  {
+    "epoch": 2,
+    "loss": 45.5699872639974,
+    "reconstruction_nats": 36.66457763671875,
+    "kl_nats": 8.905409707387289,
+    "val_loss": 44.165478332519534,
+    "training_seconds": 5.235666196793318
+  },
+  {
+    "epoch": 3,
+    "loss": 42.78074304199219,
+    "reconstruction_nats": 33.25812646993001,
+    "kl_nats": 9.522616569519043,
+    "val_loss": 42.09072298177083,
+    "training_seconds": 7.86218485981226
+  },
+  {
+    "epoch": 4,
+    "loss": 41.09428197224935,
+    "reconstruction_nats": 31.277233876546223,
+    "kl_nats": 9.817048123677571,
+    "val_loss": 40.7469086710612,
+    "training_seconds": 10.498937666416168
+  },
+  {
+    "epoch": 5,
+    "loss": 39.87647530110677,
+    "reconstruction_nats": 29.964253692626954,
+    "kl_nats": 9.91222154744466,
+    "val_loss": 39.75246569824219,
+    "training_seconds": 13.109832517802715
+  },
+  {
+    "epoch": 6,
+    "loss": 39.111031514485674,
+    "reconstruction_nats": 29.097866485595702,
+    "kl_nats": 10.01316508992513,
+    "val_loss": 39.09248519897461,
+    "training_seconds": 15.751114502549171
+  },
+  {
+    "epoch": 7,
+    "loss": 38.47007243855794,
+    "reconstruction_nats": 28.431322413126626,
+    "kl_nats": 10.038750022888184,
+    "val_loss": 38.49128965250651,
+    "training_seconds": 18.36762796714902
+  },
+  {
+    "epoch": 8,
+    "loss": 38.024798858642576,
+    "reconstruction_nats": 27.931841598510744,
+    "kl_nats": 10.092957257588704,
+    "val_loss": 38.03472772216797,
+    "training_seconds": 20.99021713063121
+  },
+  {
+    "epoch": 9,
+    "loss": 37.674210825602216,
+    "reconstruction_nats": 27.52490057373047,
+    "kl_nats": 10.149310096740722,
+    "val_loss": 37.838573852539064,
+    "training_seconds": 23.60595540702343
+  },
+  {
+    "epoch": 10,
+    "loss": 37.2996501159668,
+    "reconstruction_nats": 27.131984288533527,
+    "kl_nats": 10.167665852864584,
+    "val_loss": 37.535317545572916,
+    "training_seconds": 26.22619654983282
+  },
+  {
+    "epoch": 11,
+    "loss": 37.04474387613932,
+    "reconstruction_nats": 26.82925254313151,
+    "kl_nats": 10.215491251627604,
+    "val_loss": 37.170614888509114,
+    "training_seconds": 28.852546650916338
+  },
+  {
+    "epoch": 12,
+    "loss": 36.84112713623047,
+    "reconstruction_nats": 26.60184425354004,
+    "kl_nats": 10.239282941182454,
+    "val_loss": 37.0605066019694,
+    "training_seconds": 31.46724479459226
+  },
+  {
+    "epoch": 13,
+    "loss": 36.58525708007812,
+    "reconstruction_nats": 26.344806905110676,
+    "kl_nats": 10.240450223286947,
+    "val_loss": 36.84820365397135,
+    "training_seconds": 34.08529949001968
+  },
+  {
+    "epoch": 14,
+    "loss": 36.41271893310547,
+    "reconstruction_nats": 26.13544748433431,
+    "kl_nats": 10.277271461486816,
+    "val_loss": 36.81778186035156,
+    "training_seconds": 36.705648398026824
+  },
+  {
+    "epoch": 15,
+    "loss": 36.20358501688639,
+    "reconstruction_nats": 25.928831792195638,
+    "kl_nats": 10.274753194173178,
+    "val_loss": 36.52354746500651,
+    "training_seconds": 39.263269137591124
+  },
+  {
+    "epoch": 16,
+    "loss": 36.09807219441732,
+    "reconstruction_nats": 25.760957753499348,
+    "kl_nats": 10.337114499409994,
+    "val_loss": 36.346327453613284,
+    "training_seconds": 41.70680654607713
+  },
+  {
+    "epoch": 17,
+    "loss": 35.93208824666341,
+    "reconstruction_nats": 25.612806716918946,
+    "kl_nats": 10.319281578063965,
+    "val_loss": 36.17308502197265,
+    "training_seconds": 44.27081795595586
+  },
+  {
+    "epoch": 18,
+    "loss": 35.77748747762044,
+    "reconstruction_nats": 25.448870661417644,
+    "kl_nats": 10.328616966247559,
+    "val_loss": 36.20259684244792,
+    "training_seconds": 46.90673138387501
+  },
+  {
+    "epoch": 19,
+    "loss": 35.67531414286296,
+    "reconstruction_nats": 25.313328521728515,
+    "kl_nats": 10.361985646565754,
+    "val_loss": 36.05399452718099,
+    "training_seconds": 49.52003896422684
+  },
+  {
+    "epoch": 20,
+    "loss": 35.55244096883138,
+    "reconstruction_nats": 25.174283498128254,
+    "kl_nats": 10.378157519022624,
+    "val_loss": 35.93246733601888,
+    "training_seconds": 52.146163610741496
+  },
+  {
+    "epoch": 21,
+    "loss": 35.46523124186198,
+    "reconstruction_nats": 25.052016021728516,
+    "kl_nats": 10.413215316772462,
+    "val_loss": 35.91390787760417,
+    "training_seconds": 54.77759659290314
+  },
+  {
+    "epoch": 22,
+    "loss": 35.38392241414388,
+    "reconstruction_nats": 24.9443933207194,
+    "kl_nats": 10.43952916463216,
+    "val_loss": 35.66052099609375,
+    "training_seconds": 57.411299124360085
+  },
+  {
+    "epoch": 23,
+    "loss": 35.24203940327962,
+    "reconstruction_nats": 24.85449574279785,
+    "kl_nats": 10.387543589274088,
+    "val_loss": 35.673961263020836,
+    "training_seconds": 60.03533120453358
+  },
+  {
+    "epoch": 24,
+    "loss": 35.189840540568035,
+    "reconstruction_nats": 24.76960562133789,
+    "kl_nats": 10.420234919230143,
+    "val_loss": 35.535380737304685,
+    "training_seconds": 62.66151638329029
+  },
+  {
+    "epoch": 25,
+    "loss": 35.07204178873698,
+    "reconstruction_nats": 24.647490651448567,
+    "kl_nats": 10.424551104227701,
+    "val_loss": 35.475184020996096,
+    "training_seconds": 65.29922020249069
+  },
+  {
+    "epoch": 26,
+    "loss": 35.04122414652507,
+    "reconstruction_nats": 24.61110506693522,
+    "kl_nats": 10.430119199117025,
+    "val_loss": 35.41776290893554,
+    "training_seconds": 67.91678580641747
+  },
+  {
+    "epoch": 27,
+    "loss": 34.909274612426756,
+    "reconstruction_nats": 24.479666122436523,
+    "kl_nats": 10.429608362833658,
+    "val_loss": 35.311543538411456,
+    "training_seconds": 70.55288415402174
+  },
+  {
+    "epoch": 28,
+    "loss": 34.87777913411458,
+    "reconstruction_nats": 24.41886195373535,
+    "kl_nats": 10.458917129516601,
+    "val_loss": 35.225402801513674,
+    "training_seconds": 73.06853043846786
+  },
+  {
+    "epoch": 29,
+    "loss": 34.79411899312337,
+    "reconstruction_nats": 24.317005584716796,
+    "kl_nats": 10.477113456726075,
+    "val_loss": 35.20620962524414,
+    "training_seconds": 75.5959062948823
+  },
+  {
+    "epoch": 30,
+    "loss": 34.71573814900716,
+    "reconstruction_nats": 24.25919109090169,
+    "kl_nats": 10.456547012329102,
+    "val_loss": 35.22343564860026,
+    "training_seconds": 78.22691171243787
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "python": "3.11.15",
+  "torch": "2.5.1+cu121",
+  "device": "cuda:1",
+  "platform": "Linux-5.15.0-130-generic-x86_64-with-glibc2.31",
+  "threads": 2,
+  "cached_transformed_data": true,
+  "cpu_name": "AMD Ryzen 9 3950X 16-Core Processor",
+  "logical_cpu_count": 32,
+  "device_name": "NVIDIA GeForce RTX 2080 Ti",
+  "train_images": 48000,
+  "val_images": 12000,
+  "test_images": 10000,
+  "git_commit": "a5ca2fac9061867fb9a879633efac453cefadaec",
+  "git_dirty": false,
+  "command": [
+    "/data2/ccamolese/generative-AI/main.py",
+    "benchmark",
+    "--dataset",
+    "fashion",
+    "--config",
+    "configs/gpu.yaml",
+    "--output",
+    "runs/gpu",
+    "--cache-data",
+    "--resume",
+    "--device",
+    "cuda:1"
+  ],
+  "checkpoint_selection": "last epoch for every method; equal data exposure"
+}

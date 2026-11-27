@@ -1,0 +1,183 @@
+{
+  "feature_fd": 3.0126446168646197,
+  "feature_fd_bootstrap_ci95": [
+    2.7852357944146693,
+    3.369532109133123
+  ],
+  "feature_polynomial_mmd": {
+    "mean": 0.32109194691069975,
+    "std": 0.029177020570176168,
+    "subset_quantiles95": [
+      0.2724132413860012,
+      0.3843238201837448
+    ]
+  },
+  "feature_precision": 0.8695,
+  "feature_recall": 0.373,
+  "conditional_confusion_matrix": [
+    [
+      199,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      200,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      1,
+      192,
+      2,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      198,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      196,
+      0,
+      1,
+      1,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0,
+      197,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      0,
+      0,
+      0,
+      0,
+      1,
+      196,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      199,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      3,
+      0,
+      2,
+      1,
+      1,
+      190,
+      2
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      196
+    ]
+  ],
+  "predicted_class_counts": [
+    207,
+    201,
+    193,
+    205,
+    196,
+    202,
+    200,
+    204,
+    191,
+    201
+  ],
+  "method": "vae",
+  "samples": 2000,
+  "sample_seed": 10043,
+  "conditional_accuracy": 0.9815,
+  "per_class_accuracy": {
+    "0": 0.995,
+    "1": 1.0,
+    "2": 0.96,
+    "3": 0.99,
+    "4": 0.98,
+    "5": 0.985,
+    "6": 0.98,
+    "7": 0.995,
+    "8": 0.95,
+    "9": 0.98
+  },
+  "predicted_classes_covered": 10,
+  "sampling_seconds": 0.033077891916036606,
+  "images_per_second": 60463.34527837227,
+  "sampling_batch_size": 128,
+  "warmup_images": 128,
+  "sampling_steps": 1,
+  "network_evaluations_per_image": 1,
+  "parameters": 1417889,
+  "feature_scale": 4.750913143157959,
+  "checkpoint_sha256": "5dcf2ff8817094773b38ccbfc7cbef8506bee5b54fcf54693941f2f0a16d56db",
+  "evaluator_sha256": "42132432a575fb2592df6f022e8e4e5fdcf9632cefda6894a753e1184ec54a40",
+  "evaluation_device": "cuda:0",
+  "evaluation_threads": 2,
+  "training_seed": 43,
+  "training_seconds": 77.64696959964931,
+  "epochs": 30
+}

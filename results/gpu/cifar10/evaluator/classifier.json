@@ -1,0 +1,88 @@
+{
+  "validation_accuracy": 0.6828,
+  "test_accuracy": 0.6878,
+  "history": [
+    {
+      "epoch": 1,
+      "validation_accuracy": 0.4009
+    },
+    {
+      "epoch": 2,
+      "validation_accuracy": 0.4683
+    },
+    {
+      "epoch": 3,
+      "validation_accuracy": 0.4997
+    },
+    {
+      "epoch": 4,
+      "validation_accuracy": 0.5157
+    },
+    {
+      "epoch": 5,
+      "validation_accuracy": 0.5657
+    },
+    {
+      "epoch": 6,
+      "validation_accuracy": 0.5663
+    },
+    {
+      "epoch": 7,
+      "validation_accuracy": 0.5913
+    },
+    {
+      "epoch": 8,
+      "validation_accuracy": 0.6091
+    },
+    {
+      "epoch": 9,
+      "validation_accuracy": 0.6134
+    },
+    {
+      "epoch": 10,
+      "validation_accuracy": 0.6297
+    },
+    {
+      "epoch": 11,
+      "validation_accuracy": 0.6351
+    },
+    {
+      "epoch": 12,
+      "validation_accuracy": 0.6447
+    },
+    {
+      "epoch": 13,
+      "validation_accuracy": 0.6578
+    },
+    {
+      "epoch": 14,
+      "validation_accuracy": 0.6607
+    },
+    {
+      "epoch": 15,
+      "validation_accuracy": 0.6533
+    },
+    {
+      "epoch": 16,
+      "validation_accuracy": 0.6699
+    },
+    {
+      "epoch": 17,
+      "validation_accuracy": 0.6736
+    },
+    {
+      "epoch": 18,
+      "validation_accuracy": 0.6781
+    },
+    {
+      "epoch": 19,
+      "validation_accuracy": 0.6797
+    },
+    {
+      "epoch": 20,
+      "validation_accuracy": 0.6828
+    }
+  ],
+  "selection": "best validation accuracy; official test used only after selection",
+  "sha256": "3ff9b6aeddd118a4755b4320d444467ff99189d1eea7fcdd04bcd129bd646cc8"
+}

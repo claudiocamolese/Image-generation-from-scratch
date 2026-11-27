@@ -1,0 +1,88 @@
+{
+  "validation_accuracy": 0.9074166666666666,
+  "test_accuracy": 0.9026,
+  "history": [
+    {
+      "epoch": 1,
+      "validation_accuracy": 0.7474166666666666
+    },
+    {
+      "epoch": 2,
+      "validation_accuracy": 0.805
+    },
+    {
+      "epoch": 3,
+      "validation_accuracy": 0.8149166666666666
+    },
+    {
+      "epoch": 4,
+      "validation_accuracy": 0.8284166666666667
+    },
+    {
+      "epoch": 5,
+      "validation_accuracy": 0.8520833333333333
+    },
+    {
+      "epoch": 6,
+      "validation_accuracy": 0.8590833333333333
+    },
+    {
+      "epoch": 7,
+      "validation_accuracy": 0.8699166666666667
+    },
+    {
+      "epoch": 8,
+      "validation_accuracy": 0.8774166666666666
+    },
+    {
+      "epoch": 9,
+      "validation_accuracy": 0.8815
+    },
+    {
+      "epoch": 10,
+      "validation_accuracy": 0.8776666666666667
+    },
+    {
+      "epoch": 11,
+      "validation_accuracy": 0.888
+    },
+    {
+      "epoch": 12,
+      "validation_accuracy": 0.8949166666666667
+    },
+    {
+      "epoch": 13,
+      "validation_accuracy": 0.89825
+    },
+    {
+      "epoch": 14,
+      "validation_accuracy": 0.8964166666666666
+    },
+    {
+      "epoch": 15,
+      "validation_accuracy": 0.8950833333333333
+    },
+    {
+      "epoch": 16,
+      "validation_accuracy": 0.8993333333333333
+    },
+    {
+      "epoch": 17,
+      "validation_accuracy": 0.8996666666666666
+    },
+    {
+      "epoch": 18,
+      "validation_accuracy": 0.9026666666666666
+    },
+    {
+      "epoch": 19,
+      "validation_accuracy": 0.9074166666666666
+    },
+    {
+      "epoch": 20,
+      "validation_accuracy": 0.90075
+    }
+  ],
+  "selection": "best validation accuracy; official test used only after selection",
+  "sha256": "69572ec7351646355708ef69742e26584d11dd1848edae2e1c19126c5147cc82"
+}

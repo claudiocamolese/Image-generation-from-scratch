@@ -1,0 +1,24 @@
+{
+  "name": "cifar10",
+  "class_names": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "shape": [
+    3,
+    32,
+    32
+  ],
+  "train_images": 40000,
+  "validation_images": 10000,
+  "test_images": 10000,
+  "split_seed": 42
+}

@@ -1,0 +1,183 @@
+{
+  "feature_fd": 6.082362139606978,
+  "feature_fd_bootstrap_ci95": [
+    5.803705414388129,
+    6.611462524516612
+  ],
+  "feature_polynomial_mmd": {
+    "mean": 0.3904877383835408,
+    "std": 0.040306244894124876,
+    "subset_quantiles95": [
+      0.325097178268908,
+      0.46981077532717375
+    ]
+  },
+  "feature_precision": 0.911,
+  "feature_recall": 0.1225,
+  "conditional_confusion_matrix": [
+    [
+      71,
+      8,
+      6,
+      3,
+      30,
+      4,
+      19,
+      14,
+      4,
+      41
+    ],
+    [
+      26,
+      60,
+      2,
+      0,
+      1,
+      1,
+      6,
+      9,
+      1,
+      94
+    ],
+    [
+      2,
+      0,
+      1,
+      9,
+      109,
+      56,
+      4,
+      8,
+      0,
+      11
+    ],
+    [
+      0,
+      0,
+      0,
+      28,
+      38,
+      118,
+      8,
+      2,
+      1,
+      5
+    ],
+    [
+      8,
+      0,
+      1,
+      26,
+      108,
+      21,
+      22,
+      10,
+      2,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      30,
+      10,
+      122,
+      5,
+      24,
+      0,
+      9
+    ],
+    [
+      1,
+      1,
+      8,
+      12,
+      98,
+      37,
+      19,
+      6,
+      0,
+      18
+    ],
+    [
+      5,
+      1,
+      0,
+      11,
+      29,
+      56,
+      2,
+      56,
+      1,
+      39
+    ],
+    [
+      36,
+      3,
+      2,
+      4,
+      64,
+      11,
+      10,
+      19,
+      11,
+      40
+    ],
+    [
+      5,
+      5,
+      0,
+      2,
+      24,
+      14,
+      12,
+      15,
+      2,
+      121
+    ]
+  ],
+  "predicted_class_counts": [
+    154,
+    78,
+    20,
+    125,
+    511,
+    440,
+    107,
+    163,
+    22,
+    380
+  ],
+  "method": "gan",
+  "samples": 2000,
+  "sample_seed": 10043,
+  "conditional_accuracy": 0.2985,
+  "per_class_accuracy": {
+    "0": 0.355,
+    "1": 0.3,
+    "2": 0.005,
+    "3": 0.14,
+    "4": 0.54,
+    "5": 0.61,
+    "6": 0.095,
+    "7": 0.28,
+    "8": 0.055,
+    "9": 0.605
+  },
+  "predicted_classes_covered": 10,
+  "sampling_seconds": 0.04085233435034752,
+  "images_per_second": 48956.81071363274,
+  "sampling_batch_size": 128,
+  "warmup_images": 128,
+  "sampling_steps": 1,
+  "network_evaluations_per_image": 1,
+  "parameters": 1790180,
+  "feature_scale": 1.7688562870025635,
+  "checkpoint_sha256": "39d357beeba86a97946e2f2ba2d4e9aed1f33f2f46b61a783ba86ca7a7e350f7",
+  "evaluator_sha256": "3ff9b6aeddd118a4755b4320d444467ff99189d1eea7fcdd04bcd129bd646cc8",
+  "evaluation_device": "cuda:0",
+  "evaluation_threads": 2,
+  "training_seed": 43,
+  "training_seconds": 102.21837542206049,
+  "epochs": 30
+}

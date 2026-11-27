@@ -4,11 +4,13 @@ Confronto riproducibile di **GAN, VAE, diffusione e flow matching** su **MNIST, 
 
 Le reti, gli obiettivi e i sampler sono implementati usando soltanto primitive PyTorch: nessun modello generativo preaddestrato, Diffusers, solver ODE esterno o libreria di metriche. Torchvision serve per dataset e salvataggio immagini. Il classificatore di valutazione è anch'esso addestrato da zero.
 
+[Risultati completi su GPU](results/gpu/README.md): **GAN, VAE, DDPM e flow matching**, 30 epoche sull’intero split di training, tre seed indipendenti e 2.000 immagini generate per modello/dataset. Sono inclusi tutti i **9 training VAE**, pesi di inferenza, report e statistiche. I campioni CIFAR-10 mantengono artefatti e scarsa definizione: i risultati descrivono il budget e le architetture scelti.
+
 [Risultati del confronto CPU completato](results/cpu/README.md): 36 training indipendenti, 15 epoche su 12.000 immagini per dataset. Questo budget produce ancora artefatti evidenti su CIFAR-10; il relativo valutatore ha accuratezza 51,07%. Il confronto esteso con intero training set usa `configs/gpu.yaml`.
 
 ## Installazione
 
-Python 3.10+ e Git LFS per i checkpoint storici. Per CPU:
+Python 3.10+ e Git LFS per i checkpoint versionati. Per CPU:
 
 ```bash
 python -m venv .venv
@@ -58,7 +60,7 @@ Sono accettati anche i vecchi flag `--train --test --dm --mnist` (e `--gan`, `--
 Generare nuove immagini senza scaricare i dataset (omettere `--class-id` per tutte le classi):
 
 ```bash
-python sample.py --checkpoint runs/cpu/mnist/seed_42/vae/last.pt \
+python sample.py --checkpoint results/gpu/mnist/seed_42/vae/model.pth \
   --class-id 3 --count 16 --seed 0 --output samples/vae_digit3.png
 ```
 

@@ -1,0 +1,162 @@
+[
+  {
+    "method": "diffusion",
+    "training_seeds": 3,
+    "feature_fd": {
+      "mean": 1.2627198872890162,
+      "std_across_training_seeds": 0.13056999975991304
+    },
+    "conditional_accuracy": {
+      "mean": 0.8483333333333333,
+      "std_across_training_seeds": 0.009517527690179496
+    },
+    "feature_precision": {
+      "mean": 0.6750000000000002,
+      "std_across_training_seeds": 0.0160701586799882
+    },
+    "feature_recall": {
+      "mean": 0.8793333333333334,
+      "std_across_training_seeds": 0.012945398152754237
+    },
+    "images_per_second": {
+      "mean": 222.322095676961,
+      "std_across_training_seeds": 7.569298449046103
+    },
+    "training_seconds": {
+      "mean": 261.3891682258497,
+      "std_across_training_seeds": 0.22291422595303453
+    },
+    "parameters": {
+      "mean": 829377.0,
+      "std_across_training_seeds": 0.0
+    },
+    "network_evaluations_per_image": {
+      "mean": 100.0,
+      "std_across_training_seeds": 0.0
+    },
+    "feature_polynomial_mmd": {
+      "mean": 0.09663258503519129,
+      "std_across_training_seeds": 0.010768433022044426
+    }
+  },
+  {
+    "method": "flow",
+    "training_seeds": 3,
+    "feature_fd": {
+      "mean": 0.3151135652237637,
+      "std_across_training_seeds": 0.14002184852949015
+    },
+    "conditional_accuracy": {
+      "mean": 0.9583333333333334,
+      "std_across_training_seeds": 0.0010408329997330763
+    },
+    "feature_precision": {
+      "mean": 0.8153333333333334,
+      "std_across_training_seeds": 0.02657222861058765
+    },
+    "feature_recall": {
+      "mean": 0.8578333333333333,
+      "std_across_training_seeds": 0.02975035013799558
+    },
+    "images_per_second": {
+      "mean": 223.3772885833048,
+      "std_across_training_seeds": 12.073048828508965
+    },
+    "training_seconds": {
+      "mean": 260.8899659048766,
+      "std_across_training_seeds": 0.12543520031079822
+    },
+    "parameters": {
+      "mean": 829377.0,
+      "std_across_training_seeds": 0.0
+    },
+    "network_evaluations_per_image": {
+      "mean": 100.0,
+      "std_across_training_seeds": 0.0
+    },
+    "feature_polynomial_mmd": {
+      "mean": 0.020762969690327034,
+      "std_across_training_seeds": 0.015595580551154052
+    }
+  },
+  {
+    "method": "gan",
+    "training_seeds": 3,
+    "feature_fd": {
+      "mean": 0.239653694042552,
+      "std_across_training_seeds": 0.024867732632414
+    },
+    "conditional_accuracy": {
+      "mean": 0.9900000000000001,
+      "std_across_training_seeds": 0.0022912878474778977
+    },
+    "feature_precision": {
+      "mean": 0.8690000000000001,
+      "std_across_training_seeds": 0.025709920264364906
+    },
+    "feature_recall": {
+      "mean": 0.7518333333333332,
+      "std_across_training_seeds": 0.035462421425127386
+    },
+    "images_per_second": {
+      "mean": 65095.85479383835,
+      "std_across_training_seeds": 17198.16015622607
+    },
+    "training_seconds": {
+      "mean": 99.58758323205014,
+      "std_across_training_seeds": 3.2375332565943764
+    },
+    "parameters": {
+      "mean": 1418018.0,
+      "std_across_training_seeds": 0.0
+    },
+    "network_evaluations_per_image": {
+      "mean": 1.0,
+      "std_across_training_seeds": 0.0
+    },
+    "feature_polynomial_mmd": {
+      "mean": 0.0082830389839737,
+      "std_across_training_seeds": 0.0024738749805333486
+    }
+  },
+  {
+    "method": "vae",
+    "training_seeds": 3,
+    "feature_fd": {
+      "mean": 3.0482199198531177,
+      "std_across_training_seeds": 0.06593536353414867
+    },
+    "conditional_accuracy": {
+      "mean": 0.9811666666666667,
+      "std_across_training_seeds": 0.006006940430313373
+    },
+    "feature_precision": {
+      "mean": 0.8746666666666666,
+      "std_across_training_seeds": 0.005008326400438855
+    },
+    "feature_recall": {
+      "mean": 0.3725,
+      "std_across_training_seeds": 0.025253712598348806
+    },
+    "images_per_second": {
+      "mean": 60533.741960835636,
+      "std_across_training_seeds": 64.29571166277884
+    },
+    "training_seconds": {
+      "mean": 78.45602605864406,
+      "std_across_training_seeds": 1.2602655930993574
+    },
+    "parameters": {
+      "mean": 1417889.0,
+      "std_across_training_seeds": 0.0
+    },
+    "network_evaluations_per_image": {
+      "mean": 1.0,
+      "std_across_training_seeds": 0.0
+    },
+    "feature_polynomial_mmd": {
+      "mean": 0.3278477267990358,
+      "std_across_training_seeds": 0.007930451603890193
+    }
+  }
+]
